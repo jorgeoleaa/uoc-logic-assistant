@@ -5,7 +5,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** CORS for the frontend, configurable per environment. */
+/**
+ * CORS for the frontend, configurable per environment. Entries are origin patterns, so
+ * https://*.example.pages.dev also allows the Cloudflare Pages previews.
+ */
 @Configuration
 @EnableConfigurationProperties(LogicProperties.class)
 public class WebConfig implements WebMvcConfigurer {
@@ -20,7 +23,7 @@ public class WebConfig implements WebMvcConfigurer {
   public void addCorsMappings(CorsRegistry registry) {
     registry
         .addMapping("/api/**")
-        .allowedOrigins(properties.cors().allowedOrigins().toArray(String[]::new))
+        .allowedOriginPatterns(properties.cors().allowedOrigins().toArray(String[]::new))
         .allowedMethods("GET", "POST", "OPTIONS");
   }
 }
