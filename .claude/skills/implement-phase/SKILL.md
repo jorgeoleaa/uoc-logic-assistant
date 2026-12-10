@@ -1,6 +1,6 @@
 ---
 name: implement-phase
-description: Run the project's per-phase cycle (plan → approval → tests first → implementation → verify → domain review → PR) for a phase or sub-phase of docs/PLAN.md. Use when Jorge says "/implement-phase 1.1", "start phase 2", "implement sub-phase 1.3", etc.
+description: Run the project's per-phase cycle (plan → approval → tests first → implementation → verify → domain review → phase log, all on main) for a phase or sub-phase of docs/PLAN.md. Use when Jorge says "/implement-phase 1.1", "start phase 2", "implement sub-phase 1.3", etc.
 argument-hint: <phase or sub-phase, e.g. 1.1>
 disable-model-invocation: true
 ---
@@ -12,9 +12,10 @@ or merge steps.
 
 ## 0. Preconditions
 
-- `git status` is clean and you are on an up-to-date `main`.
-- The previous phase/sub-phase is merged (check `git log` and `docs/ai-workflow.md`). If not, stop and
-  tell Jorge.
+- Work on `main`. **Never create a branch or open a PR** (Jorge's decision; see `CLAUDE.md`).
+- `git status` is clean.
+- The previous phase/sub-phase is finished, meaning its `docs:` log commit is in `git log` and in
+  `docs/ai-workflow.md`. If it is not, stop and tell Jorge.
 - If no argument was given, ask which phase.
 
 ## 1. Plan (plan mode)
@@ -28,9 +29,9 @@ or merge steps.
   "usual" convention.
 - Wait for Jorge's approval. Apply his corrections before continuing.
 
-## 2. Branch
+## 2. Starting point
 
-`git switch -c phase-<id>-<short-name>` (e.g. `phase-1.1-syntax`).
+Note the current `HEAD` (`git rev-parse --short HEAD`): the phase's changes are everything after it.
 
 ## 3. Tests first
 
@@ -54,14 +55,14 @@ or merge steps.
 - `./mvnw verify` must pass (tests + `spotless:check`).
 - Run `/verify-domain` and include its summary.
 
-## 6. Self-review and PR
+## 6. Self-review and phase log
 
-- Run the `domain-reviewer` subagent on `git diff main...HEAD`; fix every confirmed finding and
-  re-run until it reports no discrepancies. Optionally run `test-auditor` on the touched packages.
-- Push the branch and open a PR titled with a Conventional Commit summary. Body: the approved plan,
-  what was done, test counts, `/verify-domain` summary, domain-reviewer outcome, open questions.
-  No Claude attribution in the body.
-- Draft the phase entry for `docs/ai-workflow.md` (plan approved, what Claude did, AI mistakes caught
-  by tests or review, open questions) and leave it for Jorge to complete after merging.
+- Run the `domain-reviewer` subagent on the phase's changes (`git diff <starting HEAD>` plus untracked
+  files). Fix every confirmed finding and re-run it until it reports no discrepancies. Optionally
+  run `test-auditor` on the touched packages.
+- Close the phase with a `docs:` commit on `main`: its ADR, if any, and its entry in
+  `docs/ai-workflow.md`, which records the approved plan, what Claude did, the AI mistakes caught by
+  tests or review, and the open questions. Leave cost and lessons for Jorge.
+- Do not push unless Jorge asks. Do not add Claude attribution anywhere.
 
-Stop there: the final review and the merge are Jorge's.
+Stop there: reviewing the commits is Jorge's.

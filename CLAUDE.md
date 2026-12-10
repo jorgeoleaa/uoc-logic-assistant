@@ -9,7 +9,7 @@ solves or checks each exercise and shows every step with the rule applied. No AI
 
 **Source of truth:** [`docs/PLAN.md`](docs/PLAN.md), sections "Especificación del dominio", and the
 module's *Solucionario*. They override any "usual" logic convention you know. If something is not
-specified there, **do not assume it: ask Jorge** (or leave an open question in the PR).
+specified there, **do not assume it: ask Jorge** (or leave an open question in `docs/ai-workflow.md`).
 
 Current scope: propositional logic only. The predicate-logic module (PID_00265958) has extracted
 exercises in `bank/uoc/predicate/` but no specification yet: do not implement anything for it
@@ -36,7 +36,7 @@ engine and the *Solucionario* disagree, approving each plan, and merging.
 ## Commands
 
 ```bash
-./mvnw verify                         # build, all tests, spotless:check (must pass before any PR)
+./mvnw verify                         # build, all tests, spotless:check (must pass before any commit)
 ./mvnw -pl logic-core test            # engine tests only
 ./mvnw spotless:apply                 # format everything
 ./mvnw -pl logic-core test -Dtest=BankSchemaTest   # validate bank/public (and bank/uoc if present)
@@ -71,14 +71,20 @@ On Windows use `mvnw.cmd`. Requires JDK 21.
 
 ## Workflow per phase or sub-phase
 
+**Everything is done directly on `main`: never create branches or open PRs** (Jorge's decision,
+2026-12-10; it overrides the "one branch and one PR per phase" of `docs/PLAN.md`).
+
 1. Read the phase in `docs/PLAN.md` and propose a plan in plan mode.
 2. Jorge approves or corrects the plan.
-3. Write the tests first (from the specification and the bank), then the implementation.
-4. Hooks format on every edit; `./mvnw verify` must pass locally.
-5. Run the `domain-reviewer` subagent on the diff and fix what it finds.
-6. Open the PR (one branch per phase/sub-phase: `phase-1-core`, `phase-1.1-syntax`, …). Claude in
-   GitHub Actions reviews it against this file.
-7. Jorge does the final review, merges, and the phase is logged in `docs/ai-workflow.md`.
+3. Write the tests first (from the specification and the bank) and commit them (`test: …`); then the
+   implementation, in small Conventional Commits on `main`.
+4. Hooks format on every edit; `./mvnw verify` must pass locally before every commit.
+5. Run the `domain-reviewer` subagent on the phase's changes and fix what it finds before the last
+   commit of the phase.
+6. Close the phase with a `docs:` commit: its ADR if any, and its entry in `docs/ai-workflow.md`
+   (plan, what was done, review findings, open questions).
+7. Push only when Jorge asks. Jorge reviews the phase's commits; the Claude review workflow in
+   GitHub Actions only runs on PRs, so it is idle while there are none.
 
 The `/implement-phase <n>` skill runs steps 1–6. `/verify-domain` runs the whole bank.
 
@@ -88,13 +94,14 @@ The `/implement-phase <n>` skill runs steps 1–6. `/verify-domain` runs the who
 - `bank/uoc/`: transcribed from the UOC module. **Never committed** (copyrighted). Local only.
 - **Never edit an expected value in `bank/` to make a test pass.** If the engine and the bank
   disagree, stop and open an issue for Jorge: transcription error, engine bug, or erratum in the
-  *Solucionario*. Bank changes inside an implementation PR are a blocking review finding.
+  *Solucionario*. Never mix a bank change into an implementation commit: it goes in its own
+  commit, approved by Jorge.
 
 ## Hard rules
 
 - **Never stage or commit `materials/`, `bank/uoc/` or any PDF.** `.gitignore`, a Claude hook and a
   git pre-commit hook (`git config core.hooksPath .githooks`) enforce it. Never use `git add -f`.
-- **Authorship:** commits and PRs are authored by Jorge only. Never add a `Co-Authored-By` trailer,
+- **Authorship:** commits (and PRs, if there ever are any) are authored by Jorge only. Never add a `Co-Authored-By` trailer,
   "Generated with Claude Code" lines or any mention of Claude in commits, PR titles or PR bodies.
   Attribution is disabled in `.claude/settings.json`. The use of Claude is documented only in the
   README ("How this was built") and `docs/ai-workflow.md`.

@@ -1,6 +1,6 @@
 ---
 name: domain-reviewer
-description: Read-only reviewer that compares code changes with the domain specification in docs/PLAN.md (UOC precedence, truth-table conventions, normal-form laws, resolution rules, natural-deduction rules and scopes) and with CLAUDE.md conventions. Use on every phase diff before opening a PR.
+description: Read-only reviewer that compares code changes with the domain specification in docs/PLAN.md (UOC precedence, truth-table conventions, normal-form laws, resolution rules, natural-deduction rules and scopes) and with CLAUDE.md conventions. Use on every phase's changes before its last commit.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
@@ -16,7 +16,10 @@ unless explicitly asked.
 3. `CLAUDE.md` conventions.
 4. The bank (`bank/public/`, `bank/uoc/` if present) as concrete expected results.
 
-## What to check in the diff (default: `git diff main...HEAD`)
+## What to check in the diff
+
+Work happens directly on `main`, without branches. Default scope: uncommitted changes (`git diff HEAD`
+plus untracked files in `git status`). When given a starting commit, review `git diff <commit>` instead.
 
 - **Syntax:** ¬ > (∧ = ∨, left-assoc) > (→, left-assoc). No ↔/xor in default mode. ASCII aliases
   `~ ! & | -> :.`; `v` is never ∨. Error messages carry column, found token and expectation.
@@ -35,7 +38,7 @@ unless explicitly asked.
   specific message for the E→ converse error; `basic` mode rejects derived rules, ED and TE.
 - **Conventions:** records/sealed interfaces, no null in public API, user errors as values, every
   operation returns a trace, one validator per rule, no Spring in `logic-core`.
-- **Bank integrity:** any change under `bank/` in an implementation PR is a blocking finding. Any file
+- **Bank integrity:** any change under `bank/` mixed into implementation changes is a blocking finding. Any file
   under `materials/`, `bank/uoc/` or any PDF in the diff is a blocking finding.
 - **Tests:** acceptance cases from `docs/PLAN.md` present; tests were not weakened to pass.
 

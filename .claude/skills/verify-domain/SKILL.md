@@ -1,6 +1,6 @@
 ---
 name: verify-domain
-description: Run the exercise bank (bank/public and, if present locally, bank/uoc) against the engine and summarise failures by exercise type and by source exercise. Use after any engine change, before opening a PR, or when Jorge asks whether the engine matches the Solucionario.
+description: Run the exercise bank (bank/public and, if present locally, bank/uoc) against the engine and summarise failures by exercise type and by source exercise. Use after any engine change, before the last commit of a phase, or when Jorge asks whether the engine matches the Solucionario.
 ---
 
 # /verify-domain
