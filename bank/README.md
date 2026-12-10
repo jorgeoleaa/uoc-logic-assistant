@@ -95,9 +95,10 @@ with a repeated literal and then simplifies it, the simplification is its own li
 5  □          R 3, 4
 ```
 
-### Error codes (`expected.errors[].code`) — provisional names
+### Error codes (`expected.errors[].code`)
 
-The minimum list in `docs/PLAN.md`, named for the bank until sub-phase 1.0 fixes the final codes:
+Fixed in sub-phase 1.0 (ADR 0004, enum `ErrorCode`). Every code the bank uses must exist there, and a
+test checks it. The natural-deduction codes:
 `RULE_NOT_APPLICABLE`, `NOT_FREE`, `INACCESSIBLE_REFERENCE`, `WRONG_REFERENCES`,
 `BAD_SUBPROOF_CLOSE`, `RULE_NOT_ALLOWED`, `CONCLUSION_NOT_REACHED`.
 
@@ -111,7 +112,7 @@ states. Types used: `parse`, `variable-scope`, `natural-deduction`, `interpretat
 
 1. Is the per-type `expected` schema above what you want? (It is the contract for Phase 1 tests.)
 2. Resolution text format: is the `S` / `R i, j` format acceptable, or do you want another?
-3. Error code names: keep these, or decide them in sub-phase 1.0?
+3. ~~Error code names~~: decided in sub-phase 1.0 (ADR 0004).
 4. Predicate logic: syntax (variables, constants, functions, brackets) and the types are not in
    `docs/PLAN.md`. The entries are stored for later; nothing in the engine should use them yet.
 5. Formalisation exercises: only the solucionario's formula is stored (type `parse`), as the plan

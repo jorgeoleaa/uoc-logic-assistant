@@ -60,3 +60,32 @@ Template for each phase:
   `pom.xml`, the wrapper scripts and `logic-core/src/main` (fixed in a follow-up commit).
 - **Approximate cost:** _to be completed._
 - **Lessons:** _to be completed._
+
+## Phase 1.0: trace types
+
+- **Branch / PR:** none. Jorge asked to work directly on `main`, with no branches or PRs, overriding
+  the branch-per-phase rule of `docs/PLAN.md`.
+- **Approved plan:** `Result<T>` (`Ok` / `Failed`), `Step`, `EngineError`, `ErrorCode` and `Span` in
+  `dev.jorgeolea.logic.trace`. Jorge accepted Claude's recommendations on the four open questions:
+  - keep the seven error codes the bank already uses;
+  - the E→ mistake is `RULE_NOT_APPLICABLE` with a specific reason;
+  - a sealed step family per block;
+  - Spanish messages generated in `logic-core`.
+- **What Claude did:**
+  - tests first: 50 new tests, including 6 jqwik properties (the monad laws and the order in which
+    traces are concatenated) and an acceptance test that every error code in the bank exists;
+  - then the implementation, and ADR 0004.
+- **What Jorge corrected or decided:** no branches; work on `main`.
+- **AI mistakes caught:** the jqwik class was first named `ResultProperties`. Surefire's default
+  includes would have skipped it silently. Renamed to `ResultPropertiesTest` before the first run.
+  The `domain-reviewer` (run as a general agent with the project's definition, because the session
+  was opened in the parent folder) found three minor issues, all fixed:
+  - the Javadoc of `CONCLUSION_NOT_REACHED` said "last line", but the specification only requires
+    the conclusion to appear in the main scope;
+  - the bank acceptance test could pass without checking anything;
+  - `Step.rule()` left out the references that ADR 0002 shows (`E→ 3, 1`).
+
+  Open question for 1.5a: is a reference to a line that does not exist, or to a later line,
+  `WRONG_REFERENCES` or `INACCESSIBLE_REFERENCE`?
+- **Approximate cost:** _to be completed._
+- **Lessons:** property-test classes must end in `Test`, or the Surefire includes must be changed.
