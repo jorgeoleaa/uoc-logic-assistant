@@ -380,3 +380,24 @@ semantics or normal forms, and reported:
 - **Jorge's tasks:** three usability tests with classmates, in `docs/usability.md`.
 - **Note:** `npm ci` needs `--legacy-peer-deps`: npm 10.9 fails on the vitest peer set with
   "Cannot read properties of null (reading 'edgesOut')".
+
+## Phase 6: deployment and presentation
+
+- **What Claude did:**
+  - a multi-stage `Dockerfile` for the API (Maven Wrapper on JDK 21, Spring Boot layers on a JRE,
+    non-root user, health check on the readiness probe) and one for the frontend (nginx, which
+    also proxies `/api`); `compose.yaml` runs both (app on :8000, API on :8081);
+  - the frontend reads the API URL at run time from `public/config.js`, so one build works on
+    any host; `_redirects` gives Cloudflare Pages the SPA fallback;
+  - CI builds both images; `release.yml` runs when a release is published: API image to GHCR,
+    the host's deploy hook, and the frontend to Cloudflare Pages. Each deploy step is skipped
+    until its secret exists;
+  - `docs/hosting.md`: hosting options for the API with approximate costs (to be checked), and the
+    secrets and variables to set. Claude recommends Render (least setup) or Cloud Run (faster cold
+    starts);
+  - the English README, with the "How this was built with Claude Code" section drafted from this
+    log.
+- **Not verified locally:** the Docker images. The Docker daemon was not running on this
+  machine; CI builds them on every push.
+- **Jorge's tasks:** choose the host and set the secrets, review and sign the README section,
+  record the demo GIF and video, fill in the approximate cost of Claude, and the portfolio page.
