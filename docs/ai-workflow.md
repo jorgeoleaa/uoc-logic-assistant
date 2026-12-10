@@ -1,0 +1,55 @@
+# AI workflow log
+
+How this project is built with Claude Code, phase by phase. Jorge decides, specifies and reviews;
+Claude implements, tests and self-reviews. This log is the evidence: what was delegated, what was
+decided by a human, and which AI mistakes were caught, and how.
+
+Template for each phase:
+
+```markdown
+## Phase N: <name>
+
+- **Branch / PR:** <link>
+- **Approved plan:** <summary, or link to the PR description>
+- **What Claude did:** <files, tests, numbers>
+- **What Jorge corrected or decided:** <plan corrections, open questions answered, bank disputes>
+- **AI mistakes caught:** <mistake → caught by (test / property / domain-reviewer / CI review / Jorge) → fix>
+- **Approximate cost:** <tokens or €, session count>
+- **Lessons:** <what to change in CLAUDE.md, skills or agents>
+```
+
+## Phase 0: repository, Claude configuration and exercise bank
+
+- **Branch / PR:** none, committed straight to `main`. One branch and one PR per phase starts in Phase 1.
+- **Approved plan:** Claude presented a short plan. Jorge approved it with three changes: use Java 21 as
+  if it were installed (local JDK is 8/11, so the build was not run locally in this phase); create
+  the project in the subfolder `uoc-logic-assistant/`; extract the exercises of **both** modules
+  (propositional PID_00265957 and predicate PID_00265958).
+- **What Claude did:**
+  - Maven multi-module (`logic-core`, `logic-api`), Maven Wrapper, Spotless, CI workflow, Claude
+    review workflow.
+  - `CLAUDE.md`, the skills `/implement-phase` and `/verify-domain`, the subagents `domain-reviewer`
+    and `test-auditor`, and hooks (format on edit; block staging of UOC material) plus a git
+    pre-commit hook.
+  - ADR 0001–0003, drafted as *Proposed*.
+  - Bank reader and schema tests in `logic-core` (test scope), written before the reader.
+  - `bank/uoc/` transcribed from the PDFs read as page images (local only): 201 propositional entries
+    (exercises 1–23 plus worked examples from the text) and 171 predicate entries (exercises 1–21),
+    with `INDEX.md` and a 10 % random sample. 52 entries carry a `review` note (likely errata or
+    transcription doubts); nothing was "fixed".
+  - Propositional entries cross-checked with a throwaway evaluator using the UOC precedence (truth
+    values, validity, equivalences, CNF/DNF, each resolvent, each proof line entailed in its scope).
+  - `bank/public/` with 36 original propositional exercises covering the seven types, expected values
+    computed with the same evaluator.
+  - A Python mirror of `BankValidator` was run over all entries (0 problems), because the Java tests
+    could not run without JDK 21.
+- **Decisions Claude could not take (open questions for Jorge):** see the "Open questions" section of
+  `bank/README.md`. They cover the YAML schema per type, the text format of a resolution, the error
+  code names, and how to represent predicate logic until it is specified.
+- **What Jorge corrected or decided:** _to be completed by Jorge._
+- **AI mistakes caught:** _to be completed after reviewing the 10 % sample against the PDF._ Caught by
+  Claude itself during extraction: the PDF text layer drops proof lines where label and formula merge
+  (exercise 11d, line 13), so every proof was checked against the page image; a first version of the
+  UOC-material hook also blocked commits whose message mentioned the folder names.
+- **Approximate cost:** _to be completed._
+- **Lessons:** _to be completed._
