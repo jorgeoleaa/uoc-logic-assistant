@@ -42,3 +42,18 @@ The parser and both printers follow the module exactly:
   `P ∧ (Q ∨ R)`, and may drop some that a standard printer would keep, such as `(P → Q) → R`
   printed as `P → Q → R`.
 - The `domain-reviewer` treats any deviation from this table as a blocking finding.
+
+## Amendment (sub-phase 1.1)
+
+Points the specification left open. Claude decided them with its recommendation, because Jorge asked
+for all phases to be implemented in one go; he reviews them afterwards.
+
+- `■` and `□` are accepted in input. There is no ASCII alias.
+- `[ ]` and `{ }` are rejected (`UNSUPPORTED_BRACKET`), with a message saying to use parentheses.
+- There is only the default mode. `↔`, `<->`, `⇔`, `⊕` and `⊻` are rejected
+  (`UNSUPPORTED_CONNECTIVE`), with a hint on how to write them.
+- The parse trace lists each grouping by priority and every pair of unnecessary parentheses, with
+  its columns.
+- The parenthesized printing wraps every compound operand, including a negation under a negation:
+  `¬(¬P)`.
+- Premises are separated by commas only.

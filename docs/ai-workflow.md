@@ -89,3 +89,20 @@ Template for each phase:
   `WRONG_REFERENCES` or `INACCESSIBLE_REFERENCE`?
 - **Approximate cost:** _to be completed._
 - **Lessons:** property-test classes must end in `Test`, or the Surefire includes must be changed.
+
+## Phase 1.1: syntax
+
+- **Approved plan:** Jorge did not answer the six open questions. He asked Claude to implement every
+  phase at once and review afterwards, so Claude applied its own recommendations. They are written
+  in ADR 0003 (amendment).
+- **What Claude did:**
+  - tests first: the precedence acceptance table, 13 erroneous inputs with columns and 4 argument
+    errors, ASCII aliases, the parse trace and 4 jqwik properties (round-trip of both printings, a
+    canonical form with no unnecessary parentheses);
+  - bank acceptance: 237 entries. The 68 `parse` entries match on verdict and printings, and every
+    other formula in the bank parses;
+  - then the lexer, the AST (`sealed interface Formula`), the recursive-descent parser and the
+    printers.
+- **What Jorge corrected or decided:** _pending review._
+- **AI mistakes caught:** none by the tests; everything passed on the first run.
+
