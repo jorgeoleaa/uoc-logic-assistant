@@ -1,0 +1,20 @@
+# Render Blueprint for logic-api (New → Blueprint → this repository).
+# Builds the root Dockerfile and redeploys on every push to main.
+services:
+  - type: web
+    name: uoc-logic-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health/readiness
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      # The Cloudflare Pages site and its previews, e.g.
+      # https://uoc-logic.pages.dev,https://*.uoc-logic.pages.dev
+      - key: LOGIC_CORS_ALLOWEDORIGINS
+        sync: false

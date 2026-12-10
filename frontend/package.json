@@ -10,7 +10,8 @@
     "e2e": "playwright test",
     "format": "prettier --write \"src/**/*.{ts,html,css}\" \"e2e/**/*.ts\" playwright.config.ts",
     "format:check": "prettier --check \"src/**/*.{ts,html,css}\" \"e2e/**/*.ts\" playwright.config.ts",
-    "examples": "python scripts/examples.py"
+    "examples": "python scripts/examples.py",
+    "build:pages": "node scripts/write-config.mjs && ng build"
   },
   "private": true,
   "packageManager": "npm@10.9.0",
