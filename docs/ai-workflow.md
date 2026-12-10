@@ -147,3 +147,31 @@ Template for each phase:
 - **AI mistakes caught:** a first draft of step 5 was convoluted. It was rewritten before the first
   run, and the tests passed.
 
+## Phase 1.4: resolution
+
+- **What Claude did:**
+  - tests first: the resolution rule, the three strategies, backtracking, pure literal and
+    subsumption, the checker's error codes, and 2 cross properties: every strategy agrees with the
+    truth table, and every derivation the engine writes passes the checker;
+  - bank acceptance: the verdict of each entry, its clause set (compared as sets) and that **every
+    solucionario derivation passes the checker**;
+  - then `Resolution`, `Resolver`, `ResolutionChecker`, `DerivationLine` and `ResolutionStep`.
+- **Decisions not in the specification:**
+  - In linear resolution the laterals are tried among the clauses of S first, left to right, and
+    then among the earlier trunk clauses. The module's tree in the text example (p. 68) uses an
+    earlier trunk clause before an S clause in its last step. The engine finds another tree, also
+    correct, and the checker accepts both.
+  - The checker accepts a resolvent written with a repeated literal and simplified on its own `↓ i`
+    line, or written already simplified. The solucionario does both.
+  - In linear mode the first reference of `R i, j` is the trunk clause, as in the module, and after
+    the first step it must be the previous line.
+  - Before searching, the clause set drops tautologies and repeated clauses. Inconsistent premises
+    are detected with the premises' clauses before any simplification.
+  - There is a search limit (`RESOLUTION_LIMIT`, 20 000 clauses or nodes).
+- **AI mistakes caught:**
+  - the cross property found that a conclusion which is a theorem leaves the support set empty, and
+    the inconsistency check was skipped;
+  - with the support set, a verdict that was valid only because the premises were inconsistent came
+    with a derivation that did not reach □;
+  - a checker test had a line that was not even a resolvent.
+
