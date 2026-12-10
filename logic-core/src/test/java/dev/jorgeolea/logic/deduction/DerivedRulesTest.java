@@ -17,12 +17,12 @@ class DerivedRulesTest {
   @CsvSource(
       delimiter = ';',
       value = {
-        "SH;  P → Q, Q → R ∴ P → R;  1 P → Q P\n2 Q → R P\n3 P → R SH 1, 2",
-        "QS;  P, ¬P ∴ R;             1 P P\n2 ¬P P\n3 R QS 1, 2",
-        "SD;  P ∨ Q, ¬P ∴ Q;         1 P ∨ Q P\n2 ¬P P\n3 Q SD 1, 2",
-        "SD;  P ∨ Q, ¬Q ∴ P;         1 P ∨ Q P\n2 ¬Q P\n3 P SD 2, 1",
-        "MT;  P → Q, ¬Q ∴ ¬P;        1 P → Q P\n2 ¬Q P\n3 ¬P MT 1, 2",
-        "Res; P ∨ Q, ¬P ∨ R ∴ Q ∨ R; 1 P ∨ Q P\n2 ¬P ∨ R P\n3 Q ∨ R Res 1, 2",
+        "SH;  P → Q, Q → R ∴ P → R;  1 P → Q P\\n2 Q → R P\\n3 P → R SH 1, 2",
+        "QS;  P, ¬P ∴ R;             1 P P\\n2 ¬P P\\n3 R QS 1, 2",
+        "SD;  P ∨ Q, ¬P ∴ Q;         1 P ∨ Q P\\n2 ¬P P\\n3 Q SD 1, 2",
+        "SD;  P ∨ Q, ¬Q ∴ P;         1 P ∨ Q P\\n2 ¬Q P\\n3 P SD 2, 1",
+        "MT;  P → Q, ¬Q ∴ ¬P;        1 P → Q P\\n2 ¬Q P\\n3 ¬P MT 1, 2",
+        "Res; P ∨ Q, ¬P ∨ R ∴ Q ∨ R; 1 P ∨ Q P\\n2 ¬P ∨ R P\\n3 Q ∨ R Res 1, 2",
       })
   void acceptedInFullMode(String rule, String argument, String proof) {
     String text = proof.replace("\\n", "\n");
@@ -73,7 +73,8 @@ class DerivedRulesTest {
   @Test
   void equivalenceOnASubformula() {
     assertThat(full("R ∧ ¬¬P ∴ R ∧ P", "1 R ∧ ¬¬P P\n2 R ∧ P ED 1").valid()).isTrue();
-    assertThat(full("S ∨ ¬(P ∨ Q) ∴ S ∨ ¬P ∧ ¬Q", "1 S ∨ ¬(P ∨ Q) P\n2 S ∨ (¬P ∧ ¬Q) ED 1").valid())
+    assertThat(
+            full("S ∨ ¬(P ∨ Q) ∴ S ∨ (¬P ∧ ¬Q)", "1 S ∨ ¬(P ∨ Q) P\n2 S ∨ (¬P ∧ ¬Q) ED 1").valid())
         .isTrue();
   }
 
