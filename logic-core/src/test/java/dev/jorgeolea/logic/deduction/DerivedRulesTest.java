@@ -94,4 +94,14 @@ class DerivedRulesTest {
     assertThat(codes(basic("∴ P ∨ ¬P", "1 P ∨ ¬P TE"), 1))
         .containsExactly(ErrorCode.RULE_NOT_ALLOWED);
   }
+
+  @ParameterizedTest(name = "ED {0}")
+  @CsvSource(
+      delimiter = ';',
+      value = {"¬Q → ¬P ∴ P → Q", "P ∧ ¬Q ∴ ¬(P → Q)", "¬P ∧ ¬Q ∴ ¬(P ∨ Q)", "¬P ∨ Q ∴ P → Q"})
+  void deductiveEquivalencesRightToLeft(String argument) {
+    var parts = argument.split(" ∴ ");
+    String proof = "1 " + parts[0] + " P\n2 " + parts[1] + " ED 1";
+    assertThat(full(argument, proof).valid()).isTrue();
+  }
 }

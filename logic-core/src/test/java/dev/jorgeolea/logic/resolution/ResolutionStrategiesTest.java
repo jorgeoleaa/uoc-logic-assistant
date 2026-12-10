@@ -142,4 +142,40 @@ class ResolutionStrategiesTest {
     assertThat(r.clauses()).extracting(Clause::toString).containsExactly("Q", "¬Q");
     assertThat(r.valid()).isTrue();
   }
+
+  @Test
+  void eachLinearStepResolvesOnTheRightmostLiteralOfTheTrunk() {
+    ResolutionResult r = run("¬P → Q, (¬P ∧ ¬Q) ∨ R, Q → ¬R ∴ P ∧ R", Strategy.LINEAR, false);
+    var byNumber = new java.util.HashMap<Integer, Clause>();
+    r.derivation().forEach(l -> byNumber.put(l.number(), l.clause()));
+
+    for (DerivationLine line : r.derivation()) {
+      if (line.origin() instanceof DerivationLine.Origin.Resolvent(int trunk, int lateral)) {
+        var rightmost = byNumber.get(trunk).literals().getLast();
+        assertThat(byNumber.get(lateral).contains(rightmost.complement()))
+            .as("line %d resolves on %s", line.number(), rightmost)
+            .isTrue();
+      }
+    }
+  }
+
+  @Test
+  void linearSearchThatExhaustsEveryAlternativeIsNotValid() {
+    ResolutionResult r = run("P ∨ Q, ¬P ∨ Q ∴ P", Strategy.LINEAR, false);
+
+    assertThat(r.valid()).isFalse();
+    assertThat(r.derivation()).noneMatch(l -> l.clause().isEmpty());
+  }
+
+  @Test
+  void pureLiteralRemovalIsRepeatedUntilNothingChanges() {
+    // ¬R ∨ S is removed for the pure S; then R in P ∨ R becomes pure too.
+    ResolutionResult r = run("P ∨ R, ¬R ∨ S, ¬P ∴ Q", Strategy.GENERAL, true);
+
+    assertThat(
+            r.steps().stream()
+                .filter(s -> s instanceof ResolutionStep.Removed)
+                .map(s -> ((ResolutionStep.Removed) s).clause().toString()))
+        .contains("¬R ∨ S", "P ∨ R");
+  }
 }

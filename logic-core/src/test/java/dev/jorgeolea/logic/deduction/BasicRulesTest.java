@@ -251,4 +251,22 @@ class BasicRulesTest {
       assertThat(codes(v, 2)).containsExactly(ErrorCode.NOT_FREE);
     }
   }
+
+  @Test
+  void andEliminationGivesTheLeftConjunctToo() {
+    assertThat(basic("P ∧ Q ∴ P", "1 P ∧ Q P\n2 P E∧ 1").valid()).isTrue();
+  }
+
+  @Test
+  void orIntroductionWithTheDisjunctOnTheLeft() {
+    assertThat(basic("P ∴ P ∨ R", "1 P P\n2 P ∨ R I∨ 1").valid()).isTrue();
+  }
+
+  @Test
+  void tooManyReferencesAreRejected() {
+    assertThat(codes(basic("P ∴ P ∧ P", "1 P P\n2 P ∧ P I∧ 1, 1, 1"), 2))
+        .containsExactly(ErrorCode.WRONG_REFERENCES);
+    assertThat(codes(basic("P ∧ Q ∴ P", "1 P ∧ Q P\n2 P E∧ 1, 1"), 2))
+        .containsExactly(ErrorCode.WRONG_REFERENCES);
+  }
 }

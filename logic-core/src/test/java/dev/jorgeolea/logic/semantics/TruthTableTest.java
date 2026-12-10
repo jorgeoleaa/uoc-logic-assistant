@@ -110,4 +110,21 @@ class TruthTableTest {
     assertThat(i.toString()).isEqualTo("P=V, Q=F");
     assertThat(new Atom('P')).isEqualTo(P);
   }
+
+  @Test
+  void exactlyTheDefaultLimitOfAtomsIsAllowedAndOneMoreIsNot() {
+    assertThat(Semantics.standard().truthTable(f("P ∧ Q ∧ R ∧ S ∧ T ∧ U ∧ W ∧ X ∧ Y ∧ Z")).isOk())
+        .isTrue();
+    var result = Semantics.standard().truthTable(f("P ∧ Q ∧ R ∧ S ∧ T ∧ U ∧ W ∧ X ∧ Y ∧ Z ∧ A"));
+    assertThat(result.isOk()).isFalse();
+    assertThat(result.errors().getFirst().code()).isEqualTo(ErrorCode.TOO_MANY_ATOMS);
+  }
+
+  @Test
+  void repeatedSubformulasGetOneColumn() {
+    List<String> columns =
+        table("P ∧ P → P").table().columns().stream().map(Printer::canonical).toList();
+
+    assertThat(columns).containsExactly("P ∧ P", "P ∧ P → P");
+  }
 }
