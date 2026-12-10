@@ -193,3 +193,32 @@ Template for each phase:
 - **Open question for Jorge:** the error codes of the `bank/uoc` entries 12a–12g are still a
   proposal (their `review` field). The verifier gives at least those codes at those lines.
 
+## Phase 1.5b: natural deduction, full mode
+
+- **What Claude did:**
+  - tests first: each derived rule accepted in `full` mode and refused in `basic` mode, the 7
+    deductive equivalences in both directions and on subformulas, theorems by tautology, and bank
+    acceptance of the 20 `full` entries;
+  - then one validator per derived rule, `EquivalenceRule` (every one-step rewrite of a
+    subformula) and `TheoremRule`.
+- **Decisions not in the specification:**
+  - **MT, SD, QS and Res treat A and ¬A as complementary in both directions.** The solucionario
+    writes C from ¬C → ¬S and S (MT, uoc-14b) and ¬C from ¬A ∨ ¬C and A (SD), where the strict
+    scheme gives ¬¬C or needs ¬¬A. The `review` fields of those entries asked Jorge to decide;
+    Claude's recommendation, applied here, is to accept it as the solucionario does.
+  - SD works on either disjunct; Res eliminates one complementary pair and accepts either order
+    of the remaining disjuncts.
+- **Change to 1.5a:** the references of I→, I¬ and E∨ only need to be accessible from the
+  subproof (in it or in an enclosing scope). uoc-14f uses I¬ with ¬B from the enclosing scope,
+  so the stricter rule of 1.5a contradicted the solucionario.
+- **AI mistakes caught by the tests:**
+  - a test wrote S ∨ ¬P ∧ ¬Q meaning S ∨ (¬P ∧ ¬Q). Under the UOC precedence it is
+    (S ∨ ¬P) ∧ ¬Q;
+  - a `@CsvSource` with real line breaks;
+  - a Python edit that silently did not apply after Spotless had reformatted the file, so the new
+    validators were not registered.
+- **Discrepancy for Jorge (engine vs solucionario):** in uoc-13d-1, line 11, the solucionario gets
+  S ∨ (L → E) with I¬ 2, 9, 10. I¬ gives ¬¬(S ∨ (L → E)), and E¬ is missing. The engine follows
+  the specification. The bank test skips this entry and says why, until Jorge decides whether it
+  is an erratum (and the bank gets its own commit) or I¬ should also give A from hypothesis ¬A.
+
