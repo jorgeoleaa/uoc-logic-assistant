@@ -44,9 +44,12 @@ is online a few minutes after the push.
    | --- | --- |
    | Production branch | `main` |
    | Framework preset | None |
-   | Root directory | `frontend` |
-   | Build command | `npm run build:pages` |
-   | Build output directory | `dist/frontend/browser` |
+   | Root directory | _(empty: the repository root)_ |
+   | Build command | `cd frontend && npm ci && npm run build:pages` |
+   | Build output directory | `frontend/dist/frontend/browser` |
+
+   The build command installs the dependencies itself, so it works whether or not Pages detects
+   the `package.json` (it does not look inside `frontend/` when the root directory is empty).
 
 3. Environment variables (production and preview):
 
@@ -72,6 +75,7 @@ the wait usually overlaps with typing.
 | "No se puede conectar con el servidor" | `API_URL` missing or wrong in Pages, or Render still waking up |
 | The browser console shows a CORS error | `LOGIC_CORS_ALLOWEDORIGINS` does not include the Pages origin |
 | Pages build fails in `npm ci` | `NODE_VERSION` is not 22 |
+| `Could not read package.json` at `/opt/buildhome/repo` | The build command does not start with `cd frontend &&` |
 | Render deploy fails | Look at the Docker build log in Render; the same image is built in CI |
 
 ## Other options considered
