@@ -42,3 +42,44 @@ jobs:
         with:
           name: surefire-reports
           path: '**/target/surefire-reports/'
+
+      - name: Upload coverage reports
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco
+          path: '**/target/site/jacoco/'
+
+  mutation:
+    name: PIT mutation testing (logic-core)
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run PIT
+        # Report only: the score is lower here than locally, because bank/uoc is not in CI.
+        run: ./mvnw --batch-mode --no-transfer-progress -pl logic-core -Pmutation verify -Dspotless.check.skip=true
+
+      - name: Mutation score in the job summary
+        if: always()
+        run: |
+          f=logic-core/target/pit-reports/mutations.xml
+          if [ -f "$f" ]; then
+            total=$(grep -o '<mutation ' "$f" | wc -l)
+            killed=$(grep -o "detected='true'" "$f" | wc -l)
+            echo "### PIT: $killed of $total mutants detected ($((100 * killed / total)) %)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the PIT report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pit-report
+          path: logic-core/target/pit-reports/
