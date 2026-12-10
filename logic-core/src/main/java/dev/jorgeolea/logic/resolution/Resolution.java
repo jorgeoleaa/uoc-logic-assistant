@@ -44,6 +44,25 @@ public final class Resolution {
     return refute(premises, support, strategy, simplify, steps);
   }
 
+  /**
+   * The set S of an argument as it is written before resolving: the clauses of each premise, then
+   * those of the negated conclusion, without theorems or repeated clauses.
+   */
+  public static List<Clause> clauseSet(Argument argument) {
+    List<Clause> all = new ArrayList<>();
+    for (Formula premise : argument.premises()) {
+      all.addAll(clausify(premise, new ArrayList<>()));
+    }
+    all.addAll(clausify(new Not(argument.conclusion()), new ArrayList<>()));
+    List<Clause> set = new ArrayList<>();
+    for (Clause c : all) {
+      if (!c.isTautology() && !Resolver.containsSet(set, c)) {
+        set.add(c);
+      }
+    }
+    return set;
+  }
+
   /** Refutes a given set: {@code clauses} includes the support set, which may be empty. */
   public Result<ResolutionResult> refute(
       List<Clause> clauses, List<Clause> supportSet, Strategy strategy) {
