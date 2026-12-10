@@ -131,4 +131,6 @@ export interface ApiError {
   code: string;
   detail: string;
   column?: number;
+  /** What the error means, for the student. */
+  explanation?: string;
 }

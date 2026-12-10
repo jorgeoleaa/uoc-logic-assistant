@@ -292,3 +292,85 @@ td.empty {
   text-align: center;
   font-family: inherit;
 }
+.intro {
+  font-size: 1.05rem;
+}
+.help {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.explanation {
+  color: var(--text);
+  background: var(--bad-bg);
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+}
+.try {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+.try button.chip {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--border);
+  font-family: var(--mono);
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+}
+.result {
+  margin-top: 1rem;
+}
+.result h2 {
+  font-size: 1.1rem;
+  margin: 1.25rem 0 0.25rem;
+}
+.result .verdict {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.reading {
+  font: 1.4rem var(--mono);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  margin: 0.25rem 0;
+}
+.order .reason,
+.order + p {
+  color: var(--muted);
+}
+.next a {
+  font-weight: 600;
+}
+.legend {
+  margin-top: 2rem;
+}
+.legend summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.service-error {
+  background: var(--warn-bg);
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+.order .reason {
+  margin-left: 0.4rem;
+}
+.marked {
+  display: flex;
+  font: 1.3rem var(--mono);
+  margin: 0.25rem 0;
+}
+.marked > * {
+  white-space: pre;
+}
+.marked mark {
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-weight: 700;
+}

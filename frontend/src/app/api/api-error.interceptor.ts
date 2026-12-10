@@ -28,8 +28,11 @@ export function toApiError(e: unknown): ApiError {
     return {
       status: e.status,
       code: body.code ?? 'HTTP_' + e.status,
-      detail: body.detail ?? body.title ?? 'Error ' + e.status,
+      detail: body.code
+        ? (body.detail ?? 'Error ' + e.status)
+        : `El servidor ha rechazado la petición (error ${e.status}).`,
       column: body.column,
+      explanation: body.explanation,
     };
   }
   return { status: -1, code: 'UNKNOWN', detail: String(e) };

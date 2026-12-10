@@ -6,6 +6,7 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -26,6 +27,8 @@ const SYMBOLS = [
  */
 @Component({
   selector: 'app-formula-input',
+  // The id belongs to the <input>; on the host it would be duplicated and confuse the label.
+  host: { '[attr.id]': 'null' },
   template: `
     <div class="formula-input">
       <label [for]="id()">{{ label() }}</label>
@@ -50,16 +53,19 @@ const SYMBOLS = [
         spellcheck="false"
         [value]="value()"
         (input)="onInput(field.value)"
-        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-invalid]="error()?.status === 400 ? true : null"
         [attr.aria-describedby]="id() + '-status'"
       />
       <div [id]="id() + '-status'" class="status" aria-live="polite">
-        @if (error(); as e) {
+        @if (shownError(); as e) {
           <p class="error">
             <span class="code" aria-hidden="true">{{ marked() }}</span>
             {{ e.detail }}
           </p>
-        } @else if (parsed(); as p) {
+          @if (e.explanation) {
+            <p class="explanation">{{ e.explanation }}</p>
+          }
+        } @else if (summary() && parsed(); as p) {
           <p class="ok">
             {{ p.kind === 'argument' ? 'Razonamiento' : 'Enunciado' }}: {{ p.canonical }}
             <button
@@ -87,6 +93,14 @@ export class FormulaInput {
   readonly label = input('Enunciado');
   readonly allowArgument = input(true);
   readonly value = model('');
+  /** Show the one-line reading under the field (pages with their own result panel turn it off). */
+  readonly summary = input(true);
+  /** Every validation result, for pages that show more than the summary. */
+  readonly checked = output<{
+    text: string;
+    parsed: ParseResponse | null;
+    error: ApiError | null;
+  }>();
 
   protected readonly parsed = signal<ParseResponse | null>(null);
   protected readonly error = signal<ApiError | null>(null);
@@ -94,6 +108,12 @@ export class FormulaInput {
   protected readonly symbols = computed(() =>
     this.allowArgument() ? SYMBOLS : SYMBOLS.filter((s) => s.symbol !== '∴'),
   );
+
+  /** Without the summary, the page reports failures of the service itself. */
+  protected readonly shownError = computed(() => {
+    const e = this.error();
+    return e && (this.summary() || e.status === 400) ? e : null;
+  });
 
   /** The input with a caret under the column of the error. */
   protected readonly marked = computed(() => {
@@ -110,6 +130,7 @@ export class FormulaInput {
       if (!text.trim()) {
         this.parsed.set(null);
         this.error.set(null);
+        this.checked.emit({ text, parsed: null, error: null });
         return;
       }
       this.timer = setTimeout(() => this.validate(text), 300);
@@ -138,10 +159,12 @@ export class FormulaInput {
       next: (p) => {
         this.parsed.set(p);
         this.error.set(null);
+        this.checked.emit({ text, parsed: p, error: null });
       },
       error: (e: ApiError) => {
         this.parsed.set(null);
         this.error.set(e);
+        this.checked.emit({ text, parsed: null, error: e });
       },
     });
   }
