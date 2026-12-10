@@ -300,3 +300,49 @@ semantics or normal forms, and reported:
   - the test for the normal-form hint expected ¬P ∨ Q ∧ R. Under the UOC precedence that reads as
     (¬P ∨ Q) ∧ R; the right answer is ¬P ∨ (Q ∧ R).
 
+
+## Phase 4: quality and tests
+
+- **What Claude did:**
+  - JaCoCo in every module (report at `verify`) and PIT in `logic-core` (profile `mutation`);
+    CI uploads the coverage report and runs PIT in its own job, with the score in the job
+    summary;
+  - a JMH module, `logic-bench`, that times truth tables, CNF and DNF for 4 to 12 atoms;
+  - Spring Boot Actuator with `/actuator/health` (and the liveness and readiness probes);
+  - a property over the bank: adding correct `it` lines keeps every valid proof valid;
+  - the `test-auditor` subagent on all of `logic-core`, and tests for its findings.
+- **PIT (local, with bank/uoc):** 1361 mutants, 1002 detected: **74 %** mutation score, 84 %
+  test strength, 88 % line coverage of the mutated classes. Below the 80 % orientative target.
+  Most survivors are in the hint package (the prover's heuristics), where a mutant often finds
+  another valid proof and no test can tell. In CI the score is lower, because bank/uoc is not
+  there.
+- **Benchmark** (JMH, 1 fork, 1 warm-up and 2 measurement iterations, worst-case formula of
+  n atoms, ms per operation):
+
+  | Atoms | Truth table | CNF | DNF |
+  | --- | --- | --- | --- |
+  | 4 | 0.016 | 0.017 | 0.009 |
+  | 6 | 0.137 | 0.062 | 0.011 |
+  | 8 | 0.421 | 0.665 | 0.024 |
+  | 10 | 1.632 | 4.372 | 0.017 |
+  | 12 | 9.893 | 103.8 | 0.022 |
+
+  CNF grows fastest (distribution). At the limit of **10 atoms** every operation is under 5 ms,
+  three orders of magnitude below the 5 s timeout, so the limits stay as they are: 10 atoms,
+  2000 characters, 20 000 resolution steps and 5 s. The module's exercises use at most 6 atoms.
+- **Test audit findings and what was done:**
+  - closed with new tests: the exact atom-limit boundary (10 allowed, 11 refused); the linear
+    step resolves on the rightmost literal of the trunk (asserted on every step); a linear search
+    that exhausts its alternatives is not valid; pure-literal removal is repeated until nothing
+    changes; ED 2, 4, 5 and 3 right to left; E∧ on the left conjunct; I∨ with the disjunct on the
+    left; too many references; repeated subformulas get one truth-table column. All passed
+    without changes to the engine.
+  - left open: raise the generator depth of the resolution property (cost); full-mode and
+    support-set hint tests; an independent oracle for minimal parentheses.
+- **Open questions for Jorge:**
+  - two `ProofVerifierTest` cases only assert that there is an error, because the specification
+    does not say which code they should give;
+  - the specification does not define the verdict of resolution on an empty clause set.
+- **How the benchmark was run:** `logic-core` is not installed in `~/.m2`, so
+  `logic-bench` was run with an explicit classpath and JDK 21 (the default `java` on the PATH is
+  Java 8, which cannot load the generated classes).
