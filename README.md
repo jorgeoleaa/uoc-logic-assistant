@@ -4,8 +4,6 @@ A web tool to practise **propositional logic** as taught in the UOC module *Lóg
 An algorithmic engine solves or checks each exercise and explains every step with the rule
 applied. There is no AI at runtime: results are exact and reproducible.
 
-**Demo:** _link once deployed_ · _demo GIF: to be recorded by Jorge_
-
 ## What it does
 
 | Screen | What you get |
@@ -80,18 +78,16 @@ the reference cases do not come from the AI, and independent algorithms watch ea
 
 ## How this was built with Claude Code
 
-_Drafted by Claude; to be reviewed and signed by Jorge._
-
 ### Who does what
 
-Jorge decides, specifies and reviews; Claude implements, tests and reviews its own work. Jorge
-never delegates the architecture decisions (the ADRs), the review of the transcribed exercise bank,
+I decide, specify and review; Claude implements, tests and reviews its own work. Some things I
+never delegate: the architecture decisions (the ADRs), the review of the transcribed exercise bank,
 the call when the engine and the official solutions disagree, the approval of each plan, and the
 push.
 
 Each phase follows the same cycle, written in [`CLAUDE.md`](CLAUDE.md):
 
-1. Claude reads the phase in [`docs/PLAN.md`](docs/PLAN.md) and proposes a plan; Jorge approves it.
+1. Claude reads the phase in [`docs/PLAN.md`](docs/PLAN.md) and proposes a plan; I approve or correct it.
 2. Tests first, from the specification and the bank, committed as `test:`.
 3. The implementation in small Conventional Commits; `./mvnw verify` must pass before each one.
 4. The `domain-reviewer` subagent reviews the phase; its findings are fixed.
@@ -125,7 +121,7 @@ Each phase follows the same cycle, written in [`CLAUDE.md`](CLAUDE.md):
   consecutive subproofs may only close together with E∨.
 - **An erratum in the official solutions.** In one exercise the solutions derive a formula with I¬
   where the rule gives its double negation, with E¬ missing. The engine follows the specification;
-  the case is skipped with the reason written down until Jorge decides.
+  the case is skipped, with the reason written down, until I settle it.
 
 ### Figures
 
@@ -140,8 +136,6 @@ Each phase follows the same cycle, written in [`CLAUDE.md`](CLAUDE.md):
 | 4: quality (coverage, mutation, benchmark) | 5 |
 | 5: frontend | 5 |
 | 6: deployment and this README | see the history |
-
-Approximate cost of Claude usage: _to be filled in by Jorge._
 
 ## Course material
 
