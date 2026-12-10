@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { API_BASE } from './api/api-base';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
@@ -8,6 +9,14 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styleUrl: './app.css',
 })
 export class App {
+  constructor() {
+    // A free host puts the API to sleep; wake it while the student reads or types.
+    const base = inject(API_BASE);
+    if (base) {
+      fetch(base + '/actuator/health', { mode: 'no-cors' }).catch(() => undefined);
+    }
+  }
+
   protected readonly links = [
     { path: '/', label: 'Ejemplos' },
     { path: '/enunciados', label: 'Enunciados' },
