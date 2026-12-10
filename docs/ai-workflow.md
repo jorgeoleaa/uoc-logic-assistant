@@ -346,3 +346,37 @@ semantics or normal forms, and reported:
 - **How the benchmark was run:** `logic-core` is not installed in `~/.m2`, so
   `logic-bench` was run with an explicit classpath and JDK 21 (the default `java` on the PATH is
   Java 8, which cannot load the generated classes).
+
+## Phase 5: Angular frontend
+
+- **What Claude did:**
+  - Angular 21 (the newest that runs on the local Node 22.12; Angular 22 needs Node 22.22),
+    standalone components with signals, lazy routes, one service per API area, a common error
+    interceptor that turns every failure into a Spanish message, and a small `RequestState`
+    for loading, result and error;
+  - screens: examples (generated from `bank/public` only, without solutions, by
+    `frontend/scripts/examples.py`), formula editor (symbol toolbar, ASCII, live validation with a
+    caret under the error column, "ver parentizado"), truth tables (V/F, intermediate columns on
+    demand, counterexamples highlighted, inconsistent-premises warning, equivalence), normal forms
+    (collapsible steps, before and after highlighted, hints), resolution (inverted tree with □ at
+    the bottom, trunk and lateral clauses told apart, revoked decisions, checker and hints) and
+    natural deduction (line editor with subproof levels, basic/full mode, per-line verdict, three
+    hint levels and "add this line");
+  - accessibility: skip link, labelled toolbar and buttons, `aria-live` verdicts, `aria-invalid`,
+    a tree role for the resolution tree, visible focus, AA contrast;
+  - tests: 20 component tests (Vitest) and a Playwright E2E test of the natural-deduction flow
+    against the real API jar and dev server (own ports 8181 and 4300). CI runs Prettier, the
+    build, the unit tests and the E2E test.
+- **Not verified locally:**
+  - the E2E test. On this machine JDK 21 cannot open the Unix-domain socket that Java NIO uses
+    for its selector (`Invalid argument: connect`), so no embedded Tomcat starts, inside or
+    outside the sandbox. It will run in CI on Linux;
+  - Lighthouse. The screens were checked by hand in a browser, on desktop and mobile widths,
+    without the API.
+- **AI mistakes caught:**
+  - with the API down, the dev proxy answers 500 with a text body and the screen said only
+    "Error 500"; the interceptor now explains it (test first);
+  - the proof table overflowed on a phone; it now scrolls inside its own container.
+- **Jorge's tasks:** three usability tests with classmates, in `docs/usability.md`.
+- **Note:** `npm ci` needs `--legacy-peer-deps`: npm 10.9 fails on the vitest peer set with
+  "Cannot read properties of null (reading 'edgesOut')".
