@@ -52,16 +52,14 @@ class ResolutionHintsTest {
     return Stream.concat(
             BankLoader.load(BankPaths.publicBank()).stream(),
             BankLoader.load(BankPaths.uocBank()).stream())
-        .filter(
-            e ->
-                e.logic() == Logic.PROPOSITIONAL
-                    && e.type() == ExerciseType.RESOLUTION
-                    && e.input().isPresent()
-                    && Boolean.TRUE.equals(e.expected().get("valid")))
-        .flatMap(
-            e ->
-                Stream.of(Strategy.GENERAL, Strategy.LINEAR)
-                    .map(s -> DynamicTest.dynamicTest(e.id() + " " + s, () -> follow(e, s))));
+        .filter(e ->
+            e.logic() == Logic.PROPOSITIONAL
+                && e.type() == ExerciseType.RESOLUTION
+                && e.input().isPresent()
+                && Boolean.TRUE.equals(e.expected().get("valid")))
+        .flatMap(e ->
+            Stream.of(Strategy.GENERAL, Strategy.LINEAR)
+                .map(s -> DynamicTest.dynamicTest(e.id() + " " + s, () -> follow(e, s))));
   }
 
   static void follow(BankEntry e, Strategy strategy) {
@@ -74,7 +72,9 @@ class ResolutionHintsTest {
       }
       text = text.isEmpty() ? h.line().get() : text + "\n" + h.line().get();
       var checked =
-          ResolutionChecker.check(set, text, strategy != Strategy.GENERAL).toOptional().orElseThrow();
+          ResolutionChecker.check(set, text, strategy != Strategy.GENERAL)
+              .toOptional()
+              .orElseThrow();
       assertThat(checked.lines()).as(text).allMatch(l -> l.correct());
       if (checked.valid()) {
         return;

@@ -36,15 +36,16 @@ class NaturalDeductionHintsTest {
 
   @Test
   void aNegationGoalLooksForAContradiction() {
-    Hint h =
-        NaturalDeductionHints.next(arg("P → Q, ¬Q ∴ ¬P"), "1 P → Q P\n2 ¬Q P", Mode.BASIC);
+    Hint h = NaturalDeductionHints.next(arg("P → Q, ¬Q ∴ ¬P"), "1 P → Q P\n2 ¬Q P", Mode.BASIC);
     assertThat(h.level(1)).contains("contradicción");
     assertThat(h.line()).contains("3  | P  H");
   }
 
   @Test
   void pointsToTheFirstWrongLine() {
-    Hint h = NaturalDeductionHints.next(arg("K → L, L ∴ K"), "1 K → L P\n2 L P\n3 K E→ 1, 2", Mode.BASIC);
+    Hint h =
+        NaturalDeductionHints.next(
+            arg("K → L, L ∴ K"), "1 K → L P\n2 L P\n3 K E→ 1, 2", Mode.BASIC);
     assertThat(h.level(1)).contains("línea 3");
     assertThat(h.line()).isEmpty();
   }
@@ -62,11 +63,10 @@ class NaturalDeductionHintsTest {
         java.util.stream.Stream.concat(
                 BankLoader.load(BankPaths.publicBank()).stream(),
                 BankLoader.load(BankPaths.uocBank()).stream())
-            .filter(
-                e ->
-                    e.logic() == Logic.PROPOSITIONAL
-                        && e.type() == ExerciseType.NATURAL_DEDUCTION
-                        && Boolean.TRUE.equals(e.expected().get("valid")))
+            .filter(e ->
+                e.logic() == Logic.PROPOSITIONAL
+                    && e.type() == ExerciseType.NATURAL_DEDUCTION
+                    && Boolean.TRUE.equals(e.expected().get("valid")))
             .toList();
     int proved = 0;
     StringBuilder failures = new StringBuilder();

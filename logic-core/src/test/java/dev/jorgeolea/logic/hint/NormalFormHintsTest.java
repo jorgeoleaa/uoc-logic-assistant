@@ -24,7 +24,7 @@ class NormalFormHintsTest {
     Hint h = NormalFormHints.next(f("P → Q ∧ R"), Form.CNF);
     assertThat(h.level(1)).contains("Paso 1");
     assertThat(h.level(2)).contains("Implicación");
-    assertThat(h.level(3)).contains("¬P ∨ Q ∧ R");
+    assertThat(h.level(3)).contains("¬P ∨ (Q ∧ R)");
   }
 
   @Test
@@ -44,21 +44,20 @@ class NormalFormHintsTest {
   void theSuggestedStepIsAnEquivalence(@ForAll("formulas") Formula formula) {
     for (Form form : Form.values()) {
       NormalFormHints.nextLaw(formula, form)
-          .ifPresent(
-              step ->
-                  assertThat(
-                          Semantics.standard()
-                              .equivalence(step.before(), step.after())
-                              .toOptional()
-                              .orElseThrow()
-                              .equivalent())
-                      .as(step.toString())
-                      .isTrue());
+          .ifPresent(step ->
+              assertThat(
+                      Semantics.standard()
+                          .equivalence(step.before(), step.after())
+                          .toOptional()
+                          .orElseThrow()
+                          .equivalent())
+                  .as(step.toString())
+                  .isTrue());
     }
   }
 
   @Provide
   Arbitrary<Formula> formulas() {
-    return FormulaArbitraries.formulas(3, 4);
+    return FormulaArbitraries.formulas(3, "PQRS");
   }
 }
