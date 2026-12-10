@@ -90,4 +90,20 @@ describe('DeductionPage', () => {
       'Añadir línea',
     );
   });
+
+  it('says what the page is for', () => {
+    const { fixture } = setup();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.intro')!.textContent).toContain(
+      'línea a línea',
+    );
+  });
+
+  it('starts the proof with one line per premise', () => {
+    const { fixture } = setup();
+    const el = fixture.nativeElement as HTMLElement;
+    click(el, 'Empezar con las premisas');
+    fixture.detectChanges();
+    const page = fixture.componentInstance as unknown as { proof(): string };
+    expect(page.proof()).toBe('1  P → Q  P\n2  ¬Q  P');
+  });
 });
