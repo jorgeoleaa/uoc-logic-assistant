@@ -23,9 +23,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ResolutionController {
 
   private final Engine engine;
+  private final Explanations explanations;
 
-  public ResolutionController(Engine engine) {
+  public ResolutionController(Engine engine, Explanations explanations) {
     this.engine = engine;
+    this.explanations = explanations;
   }
 
   @PostMapping
@@ -63,9 +65,9 @@ public class ResolutionController {
     return new CheckResponse(
         checked.valid(),
         checked.lines().stream()
-            .map(l -> Mappers.line(l.number(), null, null, null, l.errors()))
+            .map(l -> Mappers.line(l.number(), null, null, null, l.errors(), explanations))
             .toList(),
-        Mappers.errors(checked.errors()),
+        Mappers.errors(checked.errors(), explanations),
         null);
   }
 

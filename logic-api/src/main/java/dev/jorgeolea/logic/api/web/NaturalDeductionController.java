@@ -23,9 +23,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class NaturalDeductionController {
 
   private final Engine engine;
+  private final Explanations explanations;
 
-  public NaturalDeductionController(Engine engine) {
+  public NaturalDeductionController(Engine engine, Explanations explanations) {
     this.engine = engine;
+    this.explanations = explanations;
   }
 
   @PostMapping("/check")
@@ -46,9 +48,13 @@ public class NaturalDeductionController {
               line.level(),
               Printer.canonical(line.formula()),
               line.comment(),
-              verdict.lines().get(i).errors()));
+              verdict.lines().get(i).errors(),
+              explanations));
     }
     return new CheckResponse(
-        verdict.valid(), out, Mappers.errors(verdict.errors()), Mappers.steps(result.steps()));
+        verdict.valid(),
+        out,
+        Mappers.errors(verdict.errors(), explanations),
+        Mappers.steps(result.steps()));
   }
 }

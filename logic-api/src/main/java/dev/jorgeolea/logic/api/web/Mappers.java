@@ -19,8 +19,10 @@ final class Mappers {
     return steps.stream().map(s -> new StepDto(s.rule(), s.description())).toList();
   }
 
-  static List<ErrorDto> errors(List<EngineError> errors) {
-    return errors.stream().map(e -> new ErrorDto(e.code().name(), e.message())).toList();
+  static List<ErrorDto> errors(List<EngineError> errors, Explanations explanations) {
+    return errors.stream()
+        .map(e -> new ErrorDto(e.code().name(), e.message(), explanations.error(e.code().name())))
+        .toList();
   }
 
   static String vf(boolean b) {
@@ -49,8 +51,13 @@ final class Mappers {
   }
 
   static CheckResponse.LineVerdict line(
-      int number, Integer level, String formula, String rule, List<EngineError> errors) {
+      int number,
+      Integer level,
+      String formula,
+      String rule,
+      List<EngineError> errors,
+      Explanations explanations) {
     return new CheckResponse.LineVerdict(
-        number, level, formula, rule, errors.isEmpty(), errors(errors));
+        number, level, formula, rule, errors.isEmpty(), errors(errors, explanations));
   }
 }
