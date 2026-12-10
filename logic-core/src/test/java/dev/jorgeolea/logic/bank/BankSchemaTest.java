@@ -64,19 +64,17 @@ class BankSchemaTest {
   @Test
   void publicEntriesAreOriginal() {
     assertThat(BankLoader.load(BankPaths.publicBank()))
-        .allSatisfy(
-            e -> {
-              assertThat(e.id()).startsWith("pub-");
-              assertThat(e.source()).isEqualTo("original");
-            });
+        .allSatisfy(e -> {
+          assertThat(e.id()).startsWith("pub-");
+          assertThat(e.source()).isEqualTo("original");
+        });
   }
 
   private static Stream<DynamicTest> schemaTests(List<BankEntry> entries) {
     return entries.stream()
-        .map(
-            e ->
-                DynamicTest.dynamicTest(
-                    e.id() + " (" + e.source() + ")",
-                    () -> assertThat(BankValidator.validate(e)).as(e.file().toString()).isEmpty()));
+        .map(e ->
+            DynamicTest.dynamicTest(
+                e.id() + " (" + e.source() + ")",
+                () -> assertThat(BankValidator.validate(e)).as(e.file().toString()).isEmpty()));
   }
 }

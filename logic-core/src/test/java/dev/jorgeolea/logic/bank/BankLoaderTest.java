@@ -200,14 +200,14 @@ class BankLoaderTest {
 
   static String minimal(String id) {
     return """
-        id: %s
-        logic: propositional
-        source: original
-        type: parse
-        input: "P"
-        expected:
-          wellFormed: true
-        """
+    id: %s
+    logic: propositional
+    source: original
+    type: parse
+    input: "P"
+    expected:
+      wellFormed: true
+    """
         .formatted(id);
   }
 }

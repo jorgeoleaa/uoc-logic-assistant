@@ -204,11 +204,7 @@ public final class BankValidator {
   }
 
   private static void truthValues(
-      Map<String, Object> expected,
-      String key,
-      int rows,
-      boolean required,
-      List<String> problems) {
+      Map<String, Object> expected, String key, int rows, boolean required, List<String> problems) {
     Object value = expected.get(key);
     if (!(value instanceof List<?> list)) {
       if (value != null || required) {
@@ -238,10 +234,9 @@ public final class BankValidator {
       boolean ok =
           item instanceof Map<?, ?> m
               && m.entrySet().stream()
-                  .allMatch(
-                      e ->
-                          ATOM.matcher(String.valueOf(e.getKey())).matches()
-                              && TRUTH_VALUES.contains(String.valueOf(e.getValue())));
+                  .allMatch(e ->
+                      ATOM.matcher(String.valueOf(e.getKey())).matches()
+                          && TRUTH_VALUES.contains(String.valueOf(e.getValue())));
       if (!ok) {
         problems.add("expected.counterexamples items must map atoms to V/F: " + item);
       }

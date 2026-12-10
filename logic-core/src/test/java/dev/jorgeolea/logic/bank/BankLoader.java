@@ -21,8 +21,22 @@ public final class BankLoader {
 
   private static final Set<String> KNOWN_KEYS =
       Set.of(
-          "id", "logic", "source", "type", "input", "left", "right", "mode", "form", "strategy",
-          "clauses", "supportSet", "expected", "solution", "review", "notes");
+          "id",
+          "logic",
+          "source",
+          "type",
+          "input",
+          "left",
+          "right",
+          "mode",
+          "form",
+          "strategy",
+          "clauses",
+          "supportSet",
+          "expected",
+          "solution",
+          "review",
+          "notes");
 
   private BankLoader() {}
 

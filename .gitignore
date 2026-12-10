@@ -30,3 +30,6 @@ Thumbs.db
 
 # --- Claude Code local overrides ---
 .claude/settings.local.json
+
+# jqwik property-test database
+.jqwik-database

@@ -43,6 +43,10 @@ Template for each phase:
     computed with the same evaluator.
   - A Python mirror of `BankValidator` was run over all entries (0 problems), because the Java tests
     could not run without JDK 21.
+  - Later, Jorge allowed installing JDK 21 (Temurin 21.0.13.1, next to the existing 8 and 11) and
+    asked to force it only for this project: a user-level `~/.mavenrc` / `mavenrc_pre.cmd` sets
+    `JAVA_HOME` only inside this folder, and `maven-enforcer-plugin` fails the build on any other
+    JDK. First real `./mvnw verify`: 443 tests green.
 - **Decisions Claude could not take (open questions for Jorge):** see the "Open questions" section of
   `bank/README.md`. They cover the YAML schema per type, the text format of a resolution, the error
   code names, and how to represent predicate logic until it is specified.
@@ -50,6 +54,9 @@ Template for each phase:
 - **AI mistakes caught:** _to be completed after reviewing the 10 % sample against the PDF._ Caught by
   Claude itself during extraction: the PDF text layer drops proof lines where label and formula merge
   (exercise 11d, line 13), so every proof was checked against the page image; a first version of the
-  UOC-material hook also blocked commits whose message mentioned the folder names.
+  UOC-material hook also blocked commits whose message mentioned the folder names. Caught by the
+  first real build: google-java-format 1.37.0 crashed inside Spotless (internal error on every file), so
+  it was moved to 2.0.0 and the test sources were reformatted; the first build commit had left out
+  `pom.xml`, the wrapper scripts and `logic-core/src/main` (fixed in a follow-up commit).
 - **Approximate cost:** _to be completed._
 - **Lessons:** _to be completed._
