@@ -18,7 +18,7 @@ export class App {
   }
 
   protected readonly links = [
-    { path: '/', label: 'Ejemplos' },
+    { path: '/', label: 'Inicio' },
     { path: '/enunciados', label: 'Enunciados' },
     { path: '/tablas', label: 'Tablas de verdad' },
     { path: '/formas-normales', label: 'Formas normales' },

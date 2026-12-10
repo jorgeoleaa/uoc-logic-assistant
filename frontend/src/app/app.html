@@ -1,21 +1,31 @@
 <a class="skip-link" href="#main">Saltar al contenido</a>
 <header>
-  <p class="brand">Asistente de Lógica UOC</p>
-  <nav aria-label="Secciones">
-    <ul>
-      @for (l of links; track l.path) {
-        <li>
-          <a
-            [routerLink]="l.path"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: l.path === '/' }"
-            ariaCurrentWhenActive="page"
-            >{{ l.label }}</a
-          >
-        </li>
-      }
-    </ul>
-  </nav>
+  <div class="bar">
+    <a class="brand" routerLink="/">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="rgba(255,255,255,0.14)" />
+        <circle cx="32" cy="19" r="7.5" fill="#fff" />
+        <circle cx="18" cy="44" r="7.5" fill="#fff" />
+        <circle cx="46" cy="44" r="7.5" fill="#5eead4" />
+      </svg>
+      <span>Asistente de <strong>Lógica</strong> UOC</span>
+    </a>
+    <nav aria-label="Secciones">
+      <ul>
+        @for (l of links; track l.path) {
+          <li>
+            <a
+              [routerLink]="l.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: l.path === '/' }"
+              ariaCurrentWhenActive="page"
+              >{{ l.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
 </header>
 <main id="main" tabindex="-1">
   <router-outlet />

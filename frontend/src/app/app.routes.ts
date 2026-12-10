@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Ejemplos · Asistente de Lógica UOC',
+    title: 'Asistente de Lógica UOC',
     loadComponent: () => import('./pages/examples-page').then((m) => m.ExamplesPage),
   },
   {
