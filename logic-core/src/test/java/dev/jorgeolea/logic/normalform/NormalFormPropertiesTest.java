@@ -18,7 +18,8 @@ class NormalFormPropertiesTest {
   void cnfIsEquivalentAndInCnf(@ForAll("formulas") Formula f) {
     NormalForm n = NormalForms.cnf(f).toOptional().orElseThrow();
 
-    assertThat(semantics.equivalence(f, n.formula()).toOptional().orElseThrow().equivalent()).isTrue();
+    assertThat(semantics.equivalence(f, n.formula()).toOptional().orElseThrow().equivalent())
+        .isTrue();
     assertThat(NormalForms.isCnf(n.formula())).isTrue();
   }
 
@@ -26,7 +27,8 @@ class NormalFormPropertiesTest {
   void dnfIsEquivalentAndInDnf(@ForAll("formulas") Formula f) {
     NormalForm n = NormalForms.dnf(f).toOptional().orElseThrow();
 
-    assertThat(semantics.equivalence(f, n.formula()).toOptional().orElseThrow().equivalent()).isTrue();
+    assertThat(semantics.equivalence(f, n.formula()).toOptional().orElseThrow().equivalent())
+        .isTrue();
     assertThat(NormalForms.isDnf(n.formula())).isTrue();
   }
 

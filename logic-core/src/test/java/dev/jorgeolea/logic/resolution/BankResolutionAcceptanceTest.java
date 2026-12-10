@@ -32,39 +32,60 @@ class BankResolutionAcceptanceTest {
 
   @TestFactory
   Stream<DynamicTest> verdicts() {
-    return entries().map(e -> DynamicTest.dynamicTest(e.id() + " (" + e.source() + ")", () -> {
-      Strategy strategy = Strategy.fromYaml(e.strategy().orElse("general"));
-      ResolutionResult r;
-      if (e.input().isPresent()) {
-        r = Resolution.standard()
-            .prove(Parser.parseArgument(e.input().get()).toOptional().orElseThrow(), strategy, false)
-            .toOptional().orElseThrow();
-        if (!e.clauses().isEmpty()) {
-          assertThat(asSets(r.clauses())).isEqualTo(asSets(e.clauses().stream().map(ResolutionTestSupport::clause).toList()));
-        }
-      } else {
-        r = Resolution.standard()
-            .refute(clauses(e.clauses()), clauses(e.supportSet()), strategy)
-            .toOptional().orElseThrow();
-      }
-      assertThat(r.valid()).isEqualTo(e.expected().get("valid"));
-      if (e.expected().get("inconsistentPremises") instanceof Boolean inconsistent && r.valid()) {
-        assertThat(r.inconsistentPremises()).isEqualTo(inconsistent);
-      }
-    }));
+    return entries()
+        .map(e ->
+            DynamicTest.dynamicTest(
+                e.id() + " (" + e.source() + ")",
+                () -> {
+                  Strategy strategy = Strategy.fromYaml(e.strategy().orElse("general"));
+                  ResolutionResult r;
+                  if (e.input().isPresent()) {
+                    r =
+                        Resolution.standard()
+                            .prove(
+                                Parser.parseArgument(e.input().get()).toOptional().orElseThrow(),
+                                strategy,
+                                false)
+                            .toOptional()
+                            .orElseThrow();
+                    if (!e.clauses().isEmpty()) {
+                      assertThat(asSets(r.clauses()))
+                          .isEqualTo(
+                              asSets(
+                                  e.clauses().stream()
+                                      .map(ResolutionTestSupport::clause)
+                                      .toList()));
+                    }
+                  } else {
+                    r =
+                        Resolution.standard()
+                            .refute(clauses(e.clauses()), clauses(e.supportSet()), strategy)
+                            .toOptional()
+                            .orElseThrow();
+                  }
+                  assertThat(r.valid()).isEqualTo(e.expected().get("valid"));
+                  if (e.expected().get("inconsistentPremises") instanceof Boolean inconsistent
+                      && r.valid()) {
+                    assertThat(r.inconsistentPremises()).isEqualTo(inconsistent);
+                  }
+                }));
   }
 
   @TestFactory
   Stream<DynamicTest> solucionarioDerivationsPassTheChecker() {
     return entries()
         .filter(e -> e.solution().isPresent() && Boolean.TRUE.equals(e.expected().get("valid")))
-        .map(e -> DynamicTest.dynamicTest(e.id() + " (" + e.source() + ")", () -> {
-          boolean linear = e.strategy().orElse("general").equals("linear");
-          CheckedResolution c =
-              ResolutionChecker.check(clauses(e.clauses()), e.solution().get(), linear)
-                  .toOptional().orElseThrow();
-          assertThat(c.valid()).as(c.toString()).isTrue();
-        }));
+        .map(e ->
+            DynamicTest.dynamicTest(
+                e.id() + " (" + e.source() + ")",
+                () -> {
+                  boolean linear = e.strategy().orElse("general").equals("linear");
+                  CheckedResolution c =
+                      ResolutionChecker.check(clauses(e.clauses()), e.solution().get(), linear)
+                          .toOptional()
+                          .orElseThrow();
+                  assertThat(c.valid()).as(c.toString()).isTrue();
+                }));
   }
 
   private static List<Clause> clauses(List<String> texts) {

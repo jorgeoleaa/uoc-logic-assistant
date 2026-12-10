@@ -98,8 +98,10 @@ class NormalFormTest {
     List<String> rules = steps.stream().map(Step::rule).toList();
 
     assertThat(rules).contains("Implicación", "De Morgan", "Involución", "Distributividad 5b");
-    assertThat(steps.stream().filter(NormalFormStep.Phase.class::isInstance)
-            .map(s -> ((NormalFormStep.Phase) s).number()))
+    assertThat(
+            steps.stream()
+                .filter(NormalFormStep.Phase.class::isInstance)
+                .map(s -> ((NormalFormStep.Phase) s).number()))
         .containsExactly(1, 2, 3, 4, 5);
     assertThat(rules.indexOf("Implicación")).isLessThan(rules.indexOf("De Morgan"));
     assertThat(rules.indexOf("De Morgan")).isLessThan(rules.indexOf("Involución"));
@@ -123,13 +125,17 @@ class NormalFormTest {
 
   @Test
   void simplificationStepsNameTheirLaws() {
-    assertThat(NormalForms.cnf(f("(P ∨ ¬P) ∧ Q")).steps()).extracting(Step::rule)
+    assertThat(NormalForms.cnf(f("(P ∨ ¬P) ∧ Q")).steps())
+        .extracting(Step::rule)
         .contains("Complementariedad 8b", "Supremo 7a");
-    assertThat(NormalForms.dnf(f("(P ∧ ¬P) ∨ Q")).steps()).extracting(Step::rule)
+    assertThat(NormalForms.dnf(f("(P ∧ ¬P) ∨ Q")).steps())
+        .extracting(Step::rule)
         .contains("Complementariedad 8a", "Ínfimo 6b");
-    assertThat(NormalForms.cnf(f("P ∨ Q ∨ P")).steps()).extracting(Step::rule)
+    assertThat(NormalForms.cnf(f("P ∨ Q ∨ P")).steps())
+        .extracting(Step::rule)
         .contains("Idempotencia 1b");
-    assertThat(NormalForms.dnf(f("(P ∨ Q) ∧ R")).steps()).extracting(Step::rule)
+    assertThat(NormalForms.dnf(f("(P ∨ Q) ∧ R")).steps())
+        .extracting(Step::rule)
         .contains("Distributividad 5a");
   }
 }

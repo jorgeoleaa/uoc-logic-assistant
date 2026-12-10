@@ -13,14 +13,19 @@ import org.junit.jupiter.api.Test;
 class ResolutionStrategiesTest {
 
   private static ResolutionResult run(String text, Strategy strategy, boolean simplify) {
-    return Resolution.standard().prove(argument(text), strategy, simplify).toOptional().orElseThrow();
+    return Resolution.standard()
+        .prove(argument(text), strategy, simplify)
+        .toOptional()
+        .orElseThrow();
   }
 
   @Test
   void clauseSetIsPremisesThenNegatedConclusion() {
     ResolutionResult r = run("K → L, L → M ∴ K → M", Strategy.GENERAL, false);
 
-    assertThat(r.clauses()).extracting(Clause::toString).containsExactly("¬K ∨ L", "¬L ∨ M", "K", "¬M");
+    assertThat(r.clauses())
+        .extracting(Clause::toString)
+        .containsExactly("¬K ∨ L", "¬L ∨ M", "K", "¬M");
     assertThat(r.supportSet()).extracting(Clause::toString).containsExactly("K", "¬M");
   }
 
@@ -45,7 +50,8 @@ class ResolutionStrategiesTest {
   void derivationListsTheInitialClausesFirstThenResolventsWithTheirParents() {
     ResolutionResult r = run("P → Q, P ∴ Q", Strategy.GENERAL, false);
 
-    assertThat(r.derivation()).extracting(DerivationLine::toString)
+    assertThat(r.derivation())
+        .extracting(DerivationLine::toString)
         .containsExactly("1  ¬P ∨ Q  S", "2  P  S", "3  ¬Q  S", "4  Q  R 1, 2", "5  □  R 3, 4");
   }
 
@@ -55,7 +61,9 @@ class ResolutionStrategiesTest {
 
     assertThat(r.valid()).isTrue();
     List<DerivationLine> resolvents =
-        r.derivation().stream().filter(l -> l.origin() instanceof DerivationLine.Origin.Resolvent).toList();
+        r.derivation().stream()
+            .filter(l -> l.origin() instanceof DerivationLine.Origin.Resolvent)
+            .toList();
     for (int i = 1; i < resolvents.size(); i++) {
       var origin = (DerivationLine.Origin.Resolvent) resolvents.get(i).origin();
       assertThat(origin.trunk()).isEqualTo(resolvents.get(i - 1).number());
@@ -81,8 +89,11 @@ class ResolutionStrategiesTest {
     ResolutionResult r = run("M ∨ V → F, F → M ∴ ¬M → ¬V", Strategy.SUPPORT_SET, false);
 
     assertThat(r.valid()).isTrue();
-    var first = r.derivation().stream()
-        .filter(l -> l.origin() instanceof DerivationLine.Origin.Resolvent).findFirst().orElseThrow();
+    var first =
+        r.derivation().stream()
+            .filter(l -> l.origin() instanceof DerivationLine.Origin.Resolvent)
+            .findFirst()
+            .orElseThrow();
     var trunk = r.derivation().get(((DerivationLine.Origin.Resolvent) first.origin()).trunk() - 1);
     assertThat(asSets(r.supportSet())).contains(new java.util.HashSet<>(trunk.clause().literals()));
   }

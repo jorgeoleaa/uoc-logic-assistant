@@ -20,16 +20,20 @@ class ResolutionPropertiesTest {
 
   @Property(tries = 300)
   void everyStrategyAgreesWithTheTruthTable(
-      @ForAll("formulas") Formula p1, @ForAll("formulas") Formula p2, @ForAll("formulas") Formula c,
+      @ForAll("formulas") Formula p1,
+      @ForAll("formulas") Formula p2,
+      @ForAll("formulas") Formula c,
       @ForAll boolean simplify) {
     Argument argument = new Argument(List.of(p1, p2), c);
     var semantic = semantics.validity(argument).toOptional().orElseThrow();
 
     for (Strategy strategy : Strategy.values()) {
-      ResolutionResult r = resolution.prove(argument, strategy, simplify).toOptional().orElseThrow();
+      ResolutionResult r =
+          resolution.prove(argument, strategy, simplify).toOptional().orElseThrow();
       assertThat(r.valid()).as(strategy + " " + argument).isEqualTo(semantic.valid());
       if (semantic.valid()) {
-        assertThat(r.inconsistentPremises()).as(strategy + " " + argument)
+        assertThat(r.inconsistentPremises())
+            .as(strategy + " " + argument)
             .isEqualTo(semantic.inconsistentPremises());
       }
     }
@@ -42,8 +46,10 @@ class ResolutionPropertiesTest {
     for (Strategy strategy : Strategy.values()) {
       ResolutionResult r = resolution.prove(argument, strategy, false).toOptional().orElseThrow();
       if (r.valid() && !r.derivation().isEmpty()) {
-        var checked = ResolutionChecker.check(r.clauses(), r.toText(), strategy != Strategy.GENERAL)
-            .toOptional().orElseThrow();
+        var checked =
+            ResolutionChecker.check(r.clauses(), r.toText(), strategy != Strategy.GENERAL)
+                .toOptional()
+                .orElseThrow();
         assertThat(checked.valid()).as(strategy + "\n" + r.toText() + checked).isTrue();
       }
     }

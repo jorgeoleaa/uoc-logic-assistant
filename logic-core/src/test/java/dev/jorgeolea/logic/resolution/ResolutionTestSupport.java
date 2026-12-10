@@ -20,7 +20,9 @@ final class ResolutionTestSupport {
     if (text.equals("□")) {
       return Clause.EMPTY;
     }
-    return NormalForm.readCnf(Parser.parseFormula(text).toOptional().orElseThrow()).clauses().getFirst();
+    return NormalForm.readCnf(Parser.parseFormula(text).toOptional().orElseThrow())
+        .clauses()
+        .getFirst();
   }
 
   static List<Clause> clauses(String... texts) {

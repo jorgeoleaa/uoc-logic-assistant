@@ -38,12 +38,17 @@ class BankNormalFormAcceptanceTest {
     Formula expected =
         Parser.parseFormula((String) e.expected().get("result")).toOptional().orElseThrow();
     boolean cnf = e.form().orElseThrow().equals("CNF");
-    NormalForm actual = (cnf ? NormalForms.cnf(input) : NormalForms.dnf(input)).toOptional().orElseThrow();
+    NormalForm actual =
+        (cnf ? NormalForms.cnf(input) : NormalForms.dnf(input)).toOptional().orElseThrow();
 
-    assertThat(Semantics.standard().equivalence(actual.formula(), expected).toOptional().orElseThrow().equivalent())
+    assertThat(
+            Semantics.standard()
+                .equivalence(actual.formula(), expected)
+                .toOptional()
+                .orElseThrow()
+                .equivalent())
         .isTrue();
-    NormalForm expectedForm =
-        cnf ? NormalForm.readCnf(expected) : NormalForm.readDnf(expected);
+    NormalForm expectedForm = cnf ? NormalForm.readCnf(expected) : NormalForm.readDnf(expected);
     assertThat(asSets(actual.clauses())).isEqualTo(asSets(expectedForm.clauses()));
   }
 
