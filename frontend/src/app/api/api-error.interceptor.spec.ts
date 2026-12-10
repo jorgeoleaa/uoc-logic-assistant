@@ -26,6 +26,11 @@ describe('toApiError', () => {
     expect(toApiError(e)).toMatchObject({ status: 503, code: 'HTTP_503' });
   });
 
+  it('a rejection without a problem detail is explained in Spanish', () => {
+    const e = new HttpErrorResponse({ status: 403, error: { title: 'Forbidden' } });
+    expect(toApiError(e).detail).toBe('El servidor ha rechazado la petición (error 403).');
+  });
+
   it('explains a server failure without a problem detail in Spanish', () => {
     const e = new HttpErrorResponse({ status: 500, error: 'Error occurred while trying to proxy' });
     expect(toApiError(e).detail).toBe(

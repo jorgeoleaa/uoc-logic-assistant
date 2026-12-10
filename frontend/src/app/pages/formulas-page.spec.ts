@@ -55,7 +55,7 @@ describe('FormulasPage', () => {
     vi.advanceTimersByTime(400);
     const req = http.expectOne('/api/formulas/parse');
     if (status === 200) req.flush(body);
-    else req.flush(body, { status, statusText: 'Bad Request' });
+    else req.flush(body, { status, statusText: 'Error' });
     fixture.detectChanges();
   }
 
@@ -71,11 +71,17 @@ describe('FormulasPage', () => {
   });
 
   it('lists the reading order and the redundant parentheses as in the module', () => {
+    (fixture.componentInstance as unknown as { text: { set(t: string): void } }).text.set(
+      '(K ∧ L) ∨ M',
+    );
+    fixture.detectChanges();
     answer(K_AND_L_OR_M);
     const order = [...el.querySelectorAll('.order li')].map((li) => li.textContent!.trim());
     expect(order).toHaveLength(2);
     expect(order[0]).toContain('(K ∧ L)');
     expect(el.querySelector('.redundant')!.textContent).toContain('columnas 1 y 7');
+    const marks = [...el.querySelectorAll('.marked mark')].map((m) => m.textContent);
+    expect(marks).toEqual(['(', ')']);
   });
 
   it('counts the atoms and the rows of the truth table', () => {
@@ -112,5 +118,11 @@ describe('FormulasPage', () => {
     example.click();
     fixture.detectChanges();
     expect((el.querySelector('#formula') as HTMLInputElement).value).toBe('K ∨ L ∧ M');
+  });
+
+  it('a server failure is not blamed on the formula', () => {
+    answer({ title: 'Forbidden' }, 403);
+    expect(el.querySelector('.verdict')).toBeNull();
+    expect(el.querySelector('.service-error')!.textContent).toContain('403');
   });
 });
