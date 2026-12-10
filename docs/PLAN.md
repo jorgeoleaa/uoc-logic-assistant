@@ -8,7 +8,7 @@ Es la especificación con la que Claude Code implementará el proyecto, fase a f
 
 1. Crea una carpeta vacía con este documento exportado a Markdown como `docs/PLAN.md` y los apuntes como `materials/PID_00265957.pdf`.
 2. Abre Claude Code en esa carpeta y pega el prompt de la última sección. Claude crea el proyecto entero (Fase 0): estructura, `CLAUDE.md`, configuración y banco de ejercicios extraído de los apuntes con sus soluciones.
-3. Cada fase va en su propia rama y su propio PR, empezando en modo plan. No se empieza una fase sin haber fusionado la anterior.
+3. Todo se hace directamente en `main`, sin ramas ni PR. Cada fase empieza en modo plan y se cierra con un commit `docs:` que la anota en `docs/ai-workflow.md`. No se empieza una fase sin haber cerrado la anterior.
 4. La especificación del dominio de este documento y el solucionario de los apuntes son la fuente de verdad. Si algo no está especificado, el agente pregunta; no inventa reglas.
 
 | Responsabilidad | Quién |
@@ -18,8 +18,8 @@ Es la especificación con la que Claude Code implementará el proyecto, fase a f
 | Extraer de los apuntes el banco de ejercicios con sus soluciones | Claude Code |
 | Revisar una muestra del banco contra el PDF y decidir en las discrepancias | Jorge |
 | Implementación, tests y documentación técnica | Claude Code |
-| Primera revisión de cada PR contra la especificación | Subagente revisor + Claude en GitHub |
-| Revisión final y merge | Jorge |
+| Primera revisión de cada fase contra la especificación | Subagente revisor |
+| Revisión final de los commits de cada fase y push | Jorge |
 
 **Alcance actual:** solo el módulo *Lógica de enunciados* (PID\_00265957). La lógica de predicados se especificará cuando se incorpore su módulo.
 
@@ -42,13 +42,13 @@ El producto es una web para practicar la Lógica de enunciados de la UOC. Un **m
 
 **Fuera del MVP:** formalización desde lenguaje natural (necesitaría IA), lógica de predicados, cuentas de usuario y tutor con IA.
 
-**Objetivo de portfolio.** No se trata de enseñar "lo ha hecho una IA", sino un proceso de ingeniería con IA que cualquiera puede auditar en el repo: especificación → plan → tests → implementación → revisión. Las evidencias son el `CLAUDE.md`, la carpeta `.claude/` (subagentes, comandos, hooks), los PR con revisión y `docs/ai-workflow.md` con lo que se delegó, lo que se decidió y los errores de la IA que se detectaron.
+**Objetivo de portfolio.** No se trata de enseñar "lo ha hecho una IA", sino un proceso de ingeniería con IA que cualquiera puede auditar en el repo: especificación → plan → tests → implementación → revisión. Las evidencias son el `CLAUDE.md`, la carpeta `.claude/` (subagentes, comandos, hooks), el historial de commits de `main` fase a fase y `docs/ai-workflow.md` con lo que se delegó, lo que se decidió y los errores de la IA que se detectaron.
 
 **Criterios de éxito:**
 
 - El motor resuelve bien todos los ejercicios del banco de referencia.
 - Los tests de propiedades pasan con miles de enunciados aleatorios.
-- Cada fase tiene un PR con el plan aprobado, la revisión del subagente y la revisión humana.
+- Cada fase tiene en `docs/ai-workflow.md` el plan aprobado, la revisión del subagente y la revisión humana, y sus commits en `main`.
 - Hay demo pública, README en inglés con una sección sobre el flujo con Claude Code, y un vídeo corto.
 
 ## Arquitectura
@@ -72,7 +72,7 @@ Java 21 y Spring en el backend, Angular en el frontend. El motor es Java puro pa
 | Frontend | Angular, última versión estable, standalone + signals | Stack profesional de Jorge |
 | Persistencia | Ninguna en el MVP | No hay cuentas de usuario |
 | Despliegue | Docker para el backend; Cloudflare Pages para el frontend | Pages ya se usa en el portfolio |
-| CI | GitHub Actions | Tests, cobertura y revisión con Claude en cada PR |
+| CI | GitHub Actions | Tests y cobertura en cada push a `main` |
 
 **Convenciones que el agente debe seguir:**
 
@@ -81,7 +81,7 @@ Java 21 y Spring en el backend, Angular en el frontend. El motor es Java puro pa
 - Los errores de usuario (sintaxis, demostración inválida) son valores de resultado, no excepciones. Las excepciones quedan para fallos de programación.
 - Toda operación del motor devuelve un resultado con su traza de pasos.
 - Formato automático con Spotless (google-java-format) y Prettier en el frontend.
-- Conventional Commits sin trailer de coautoría ni menciones a Claude; una rama por fase (`phase-1-core`, …) y un PR por fase o subfase.
+- Conventional Commits sin trailer de coautoría ni menciones a Claude; todo directamente en `main`, sin ramas ni PR.
 - Ningún algoritmo se da por terminado sin sus tests de ejemplo, de propiedades y de aceptación.
 
 ## Especificación del dominio: sintaxis, precedencia y razonamientos
@@ -297,9 +297,9 @@ Esta sección es la que demuestra el dominio de la IA. El flujo queda configurad
 2. Jorge revisa y aprueba (o corrige) el plan.
 3. Claude escribe primero los tests a partir de la especificación del dominio y después la implementación.
 4. Los hooks formatean el código en cada edición; `./mvnw verify` tiene que pasar en local.
-5. El subagente `domain-reviewer` revisa el diff contra la especificación y Claude corrige lo que encuentre.
-6. Se abre el PR; Claude Code en GitHub Actions lo revisa contra el `CLAUDE.md`.
-7. Jorge hace la revisión final, fusiona y anota la fase en `docs/ai-workflow.md`.
+5. El subagente `domain-reviewer` revisa los cambios de la fase contra la especificación y Claude corrige lo que encuentre.
+6. Claude cierra la fase en `main` con un commit `docs:` que la anota en `docs/ai-workflow.md`; no crea ramas ni PR.
+7. Jorge revisa los commits de la fase, completa su entrada del registro y decide cuándo hacer push.
 
 **Lo que hay que crear en el repo (Fase 0):**
 
@@ -311,12 +311,12 @@ Esta sección es la que demuestra el dominio de la IA. El flujo queda configurad
 | Subagente `domain-reviewer` | `.claude/agents/domain-reviewer.md` | Solo lectura. Compara el código con la especificación (precedencia, reglas, ámbitos, convenciones de tablas) e informa de discrepancias |
 | Subagente `test-auditor` | `.claude/agents/test-auditor.md` | Solo lectura. Busca propiedades sin test y casos límite sin cubrir |
 | Hooks | `.claude/settings.json` | Tras editar: Spotless/Prettier. Antes de ejecutar comandos: bloquear cualquier `git add` o commit que incluya `materials/`, `bank/uoc/` o un PDF |
-| Revisión en PR | `.github/workflows/claude-review.yml` | `anthropics/claude-code-action@v1` revisando cada PR contra `CLAUDE.md` y respondiendo a menciones `@claude` |
+| Revisión en PR | `.github/workflows/claude-review.yml` | `anthropics/claude-code-action@v1` revisando cada PR contra `CLAUDE.md` y respondiendo a menciones `@claude`. Como se trabaja en `main` sin PR, la revisión automática queda inactiva |
 | Registro | `docs/ai-workflow.md` | Por fase: plan aprobado, qué hizo Claude, qué corrigió Jorge, errores de la IA detectados por tests o revisión, coste aproximado y lecciones |
 
 **Autoría:** los commits y los PR van solo a nombre de Jorge, sin trailer `Co-Authored-By` ni menciones a Claude. La atribución automática se desactiva en `.claude/settings.json` y el `CLAUDE.md` lo prohíbe explícitamente. El uso de Claude se explica en el README ("How this was built") y en `docs/ai-workflow.md`, no en la autoría del código.
 
-**Lo que Jorge no delega:** las decisiones de arquitectura (ADR), la revisión del banco extraído y las decisiones cuando motor y solucionario discrepan, la aprobación de cada plan y el merge. Son la prueba de que la IA trabaja bajo control.
+**Lo que Jorge no delega:** las decisiones de arquitectura (ADR), la revisión del banco extraído y las decisiones cuando motor y solucionario discrepan, la aprobación de cada plan y la revisión final de cada fase. Son la prueba de que la IA trabaja bajo control.
 
 Referencias: [funciones de Claude Code](https://code.claude.com/docs/en/features-overview) (skills, subagentes, hooks) y [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions).
 
@@ -382,7 +382,7 @@ solution: |            # demostración del solucionario, en el formato de la esp
 
 ## Fase 1: motor `logic-core`
 
-**Objetivo:** implementar en Java puro toda la especificación del dominio, con trazas. Es el 70 % del proyecto. Cada subfase es un PR y se hacen en este orden, porque cada una se apoya en la anterior.
+**Objetivo:** implementar en Java puro toda la especificación del dominio, con trazas. Es el 70 % del proyecto. Cada subfase se cierra con su commit de registro en `main` y se hacen en este orden, porque cada una se apoya en la anterior.
 
 | Subfase | Entregable | Criterios de aceptación |
 | --- | --- | --- |
@@ -398,9 +398,9 @@ solution: |            # demostración del solucionario, en el formato de la esp
 
 - Un validador por regla, cada uno en su clase y con sus tests. Nada de un `switch` gigante.
 - Tests de aceptación parametrizados que lean `bank/public/` y, si existe, `bank/uoc/`. Cada fallo indica el ejercicio de origen.
-- Si la especificación no cubre un caso (por ejemplo, el orden de literales en una resolvente), mirar primero cómo lo resuelve el solucionario; si sigue sin estar claro, dejar una pregunta abierta en el PR para que Jorge decida.
+- Si la especificación no cubre un caso (por ejemplo, el orden de literales en una resolvente), mirar primero cómo lo resuelve el solucionario; si sigue sin estar claro, dejar una pregunta abierta en `docs/ai-workflow.md` y preguntar a Jorge.
 
-**Hecho cuando:** las siete subfases están fusionadas, `/verify-domain` pasa el banco completo y el `domain-reviewer` no informa de discrepancias.
+**Hecho cuando:** las siete subfases están cerradas en `main`, `/verify-domain` pasa el banco completo y el `domain-reviewer` no informa de discrepancias.
 
 ## Fase 2: API REST `logic-api`
 
@@ -516,7 +516,7 @@ Hacia delante, a partir de las premisas: E∧ sobre conjunciones, E→ cuando el
 - El reparto de responsabilidades y el ciclo por fase
 - Qué hay en `CLAUDE.md` y `.claude/`, y por qué
 - Tres o cuatro casos reales sacados de `docs/ai-workflow.md`: errores de la IA detectados por tests o por el revisor y cómo se corrigieron
-- Cifras: PR por fase, tests, puntuación de mutación y coste aproximado
+- Cifras: commits por fase, tests, puntuación de mutación y coste aproximado
 
 **Tareas de Jorge:**
 
@@ -541,14 +541,14 @@ El riesgo principal de delegar en una IA es que los tests que ella misma escribe
 | --- | --- | --- |
 | Claude aplica la precedencia estándar y no la de la UOC | P ∧ Q ∨ R o P → Q → R se leen mal | Casos de aceptación de la 1.1 escritos antes del parser; ejercicios 1 a 3 del módulo; revisión del `domain-reviewer` |
 | Errores al transcribir los ejercicios del PDF | Entradas que no parsean o que contradicen al solucionario | Lectura del PDF como imagen; parseo obligatorio de todo el banco; muestra del 10 % revisada por Jorge |
-| Claude "arregla" el banco para que pasen los tests | Cambios en `bank/uoc/` dentro de un PR de implementación | Regla en `CLAUDE.md`: el banco no se toca sin issue aprobado por Jorge; el `domain-reviewer` lo vigila |
+| Claude "arregla" el banco para que pasen los tests | Cambios en el banco mezclados en un commit de implementación | Regla en `CLAUDE.md`: el banco no se toca sin issue aprobado por Jorge; el `domain-reviewer` lo vigila |
 | Claude inventa variantes de reglas (referencias de I¬, ámbitos de it) | Acepta demostraciones que el módulo marca como erróneas | Especificación explícita; ejercicio 12 y ejemplos de uso incorrecto como tests negativos |
 | Tests que confirman los errores de la implementación | Todo verde pero resultados distintos al solucionario | Banco extraído del solucionario; propiedades cruzadas (resolución frente a tablas); *mutation testing* |
 | Material de la UOC con derechos reservados en un repo público | PDF o ejercicios copiados en el historial | `materials/` y `bank/uoc/` ignorados por Git; hook que bloquea su commit; banco público con ejercicios originales |
 | La deducción natural se alarga | La 1.5 ocupa más de dos semanas | Dividida en 1.5a y 1.5b; se publica la 1.5a antes de seguir |
 | Coste de uso de Claude | Sesiones largas sin avance | Una subfase por sesión; `/clear` entre subfases; coste por fase anotado en `docs/ai-workflow.md` |
-| Que el portfolio parezca "lo hizo la IA" sin control | README sin evidencias del proceso | Planes aprobados, revisiones en los PR y registro de errores de la IA corregidos |
-| Choque con los exámenes de enero | Semanas sin PR | Pausa planificada en el calendario |
+| Que el portfolio parezca "lo hizo la IA" sin control | README sin evidencias del proceso | Planes aprobados, revisiones por fase y registro de errores de la IA corregidos |
+| Choque con los exámenes de enero | Semanas sin commits | Pausa planificada en el calendario |
 
 ## Prompt inicial para Claude Code
 
@@ -564,7 +564,7 @@ Reglas de trabajo:
   misma prioridad, y → asocia por la izquierda).
 - Si algo no está especificado, no lo supongas: pregunta.
 - Primero los tests, a partir de la especificación y del banco; después la implementación.
-- Conventional Commits en inglés; una rama y un PR por fase o subfase a partir de la Fase 1.
+- Conventional Commits en inglés; todo directamente en main, sin ramas ni PR.
 - Los commits y PR van solo a mi nombre: nunca añadas Co-Authored-By ni menciones a Claude.
   Desactiva la atribución en .claude/settings.json y deja esta regla en CLAUDE.md.
 - Nunca hagas commit de materials/, bank/uoc/ ni de ningún PDF.

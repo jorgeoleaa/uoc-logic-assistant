@@ -72,7 +72,7 @@ On Windows use `mvnw.cmd`. Requires JDK 21.
 ## Workflow per phase or sub-phase
 
 **Everything is done directly on `main`: never create branches or open PRs** (Jorge's decision,
-2026-12-10; it overrides the "one branch and one PR per phase" of `docs/PLAN.md`).
+2026-12-10, also written in `docs/PLAN.md`).
 
 1. Read the phase in `docs/PLAN.md` and propose a plan in plan mode.
 2. Jorge approves or corrects the plan.
