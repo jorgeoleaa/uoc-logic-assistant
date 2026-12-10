@@ -158,6 +158,49 @@ public final class ResolutionChecker {
     return Result.ok(new CheckedResolution(verdicts, global, valid));
   }
 
+  /**
+   * The clauses of a written resolution, one per line in order (repeated literals written once), or
+   * empty if a line cannot be read.
+   */
+  public static java.util.Optional<List<Clause>> clauses(String text) {
+    List<Clause> out = new ArrayList<>();
+    for (String row : text.split("\\R")) {
+      if (row.isBlank()) {
+        continue;
+      }
+      Matcher m = LINE.matcher(row);
+      List<Literal> literals = m.matches() ? literals(m.group(2)) : null;
+      if (literals == null) {
+        return java.util.Optional.empty();
+      }
+      out.add(new Clause(literals.stream().distinct().toList()));
+    }
+    return java.util.Optional.of(out);
+  }
+
+  /** The line numbers as written, in order (for a text that {@link #clauses} reads). */
+  public static List<Integer> numbers(String text) {
+    List<Integer> out = new ArrayList<>();
+    for (String row : text.split("\\R")) {
+      Matcher m = LINE.matcher(row);
+      if (m.matches()) {
+        out.add(Integer.parseInt(m.group(1)));
+      }
+    }
+    return out;
+  }
+
+  /** Whether any line of the text is a resolvent (R or ↓). */
+  public static boolean hasResolvents(String text) {
+    for (String row : text.split("\\R")) {
+      Matcher m = LINE.matcher(row);
+      if (m.matches() && m.group(3) == null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static void checkResolvent(
       String at, Written w, Written a, Written b, List<EngineError> errors) {
     List<Literal> pairs =

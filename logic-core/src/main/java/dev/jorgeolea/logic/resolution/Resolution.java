@@ -63,6 +63,13 @@ public final class Resolution {
     return set;
   }
 
+  /** The clauses of the negated conclusion: the support set of the argument. */
+  public static List<Clause> supportSet(Argument argument) {
+    return clausify(new Not(argument.conclusion()), new ArrayList<>()).stream()
+        .filter(c -> !c.isTautology())
+        .toList();
+  }
+
   /** Refutes a given set: {@code clauses} includes the support set, which may be empty. */
   public Result<ResolutionResult> refute(
       List<Clause> clauses, List<Clause> supportSet, Strategy strategy) {
