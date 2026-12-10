@@ -1,7 +1,6 @@
-# Hosting the API: options for Jorge to choose
+# Hosting
 
-The frontend goes to **Cloudflare Pages** (free; the plan's choice). This page is only about the
-API container (`ghcr.io/<owner>/<repo>/logic-api`, built by the release workflow).
+How the app is hosted, and the options that were compared for the API container.
 
 What the API needs: one small container, Java 21, about **512 MB of RAM** (the JVM with Spring Boot
 uses 200–300 MB at rest), no database, no disk, and an HTTP health check
@@ -19,16 +18,63 @@ scales to zero is enough, at the price of a cold start of a few seconds.
 | **Koyeb** | Web service from the image | Small free or low-cost instance, depending on the current plans | Some seconds after sleep | Deploy hook or CLI |
 | **Oracle Cloud Always Free** | An ARM VM with Docker, run by hand | Free (generous ARM VM), but you manage the VM, TLS and updates | None (always on) | SSH step in the workflow |
 
-**Claude's recommendation:** Render if you want the least setup (its deploy hook plugs straight
-into `release.yml`) and accept the slow first request on the free plan; Cloud Run if you want
-fast cold starts and a free tier that will not run out with a demo's traffic.
+**Decision (Jorge, 2026-12-10):** the API on **Render** (where the portfolio's backend already
+is) and the frontend on **Cloudflare Pages**. Both redeploy on every push to `main`, so a fix
+is online a few minutes after the push.
 
-## What to set after choosing
+## Setting it up (once)
 
-| Where | Name | Value |
-| --- | --- | --- |
-| Repository secret | `API_DEPLOY_HOOK_URL` | The host's deploy hook (or replace the step with the host's CLI) |
-| Repository variable | `API_URL` | The public URL of the API, written into the frontend's `config.js` |
-| Repository secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | For Cloudflare Pages |
-| Repository variable | `CLOUDFLARE_PAGES_PROJECT` | The Pages project name |
-| Host environment | `LOGIC_CORS_ALLOWEDORIGINS` | The frontend's origin only, e.g. `https://logic.jorgeolea.pages.dev` |
+### 1. API on Render
+
+1. Render → **New → Blueprint** → choose the `uoc-logic-assistant` repository. Render reads
+   [`render.yaml`](../render.yaml): a free Docker web service `uoc-logic-api` in Frankfurt, built
+   from the root `Dockerfile`, with the health check on `/actuator/health/readiness`.
+2. It asks for `LOGIC_CORS_ALLOWEDORIGINS`. Put the Pages site and its previews, separated by a
+   comma: `https://<project>.pages.dev,https://*.<project>.pages.dev` (you can fill it in after
+   step 2 and redeploy).
+3. When the first deploy ends, open `https://<service>.onrender.com/actuator/health`: it should
+   say `{"status":"UP"}`. The Swagger UI is at `/swagger-ui.html`.
+
+### 2. Frontend on Cloudflare Pages
+
+1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git** → the same repository.
+2. Build settings:
+
+   | Setting | Value |
+   | --- | --- |
+   | Production branch | `main` |
+   | Framework preset | None |
+   | Root directory | `frontend` |
+   | Build command | `npm run build:pages` |
+   | Build output directory | `dist/frontend/browser` |
+
+3. Environment variables (production and preview):
+
+   | Name | Value |
+   | --- | --- |
+   | `API_URL` | `https://<service>.onrender.com` (the Render URL, no trailing slash) |
+   | `NODE_VERSION` | `22` |
+
+4. The build writes `config.js` with `API_URL` (`scripts/write-config.mjs`); `public/_redirects`
+   gives the Angular routes their fallback, and `public/_headers` keeps `config.js` out of the
+   cache. `frontend/.npmrc` sets `legacy-peer-deps`, which npm 10 needs for this project.
+
+### 3. Check
+
+Open the Pages URL and solve an example. The first request after 15 minutes idle wakes the free
+Render instance (30–60 s): the app sends a request to wake the API as soon as the page loads, so
+the wait usually overlaps with typing.
+
+## If it fails
+
+| Symptom | Likely cause |
+| --- | --- |
+| "No se puede conectar con el servidor" | `API_URL` missing or wrong in Pages, or Render still waking up |
+| The browser console shows a CORS error | `LOGIC_CORS_ALLOWEDORIGINS` does not include the Pages origin |
+| Pages build fails in `npm ci` | `NODE_VERSION` is not 22 |
+| Render deploy fails | Look at the Docker build log in Render; the same image is built in CI |
+
+## Other options considered
+
+The table above. A paid Render instance (about 7 USD a month) removes the cold start, if the
+demo needs it.
