@@ -31,5 +31,10 @@ export const routes: Routes = [
     title: 'Deducción natural · Asistente de Lógica UOC',
     loadComponent: () => import('./pages/deduction-page').then((m) => m.DeductionPage),
   },
+  {
+    path: 'como-funciona',
+    title: 'Cómo funciona · Asistente de Lógica UOC',
+    loadComponent: () => import('./pages/help-page').then((m) => m.HelpPage),
+  },
   { path: '**', redirectTo: '' },
 ];

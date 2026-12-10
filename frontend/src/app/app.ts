@@ -24,5 +24,6 @@ export class App {
     { path: '/formas-normales', label: 'Formas normales' },
     { path: '/resolucion', label: 'Resolución' },
     { path: '/deduccion', label: 'Deducción natural' },
+    { path: '/como-funciona', label: 'Cómo funciona' },
   ];
 }
