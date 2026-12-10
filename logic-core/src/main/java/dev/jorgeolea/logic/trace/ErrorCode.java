@@ -7,6 +7,14 @@ package dev.jorgeolea.logic.trace;
  * <p>The default message is the Spanish text shown when there is no more specific reason.
  */
 public enum ErrorCode {
+  /** Syntax: a token where the grammar expects something else (the end of input counts). */
+  UNEXPECTED_TOKEN("Hay un símbolo fuera de lugar"),
+  /** Syntax: a character outside the alphabet. */
+  UNKNOWN_SYMBOL("El símbolo no forma parte del lenguaje"),
+  /** Syntax: ↔ or exclusive or, which the module does not use. */
+  UNSUPPORTED_CONNECTIVE("El módulo no usa esa conectiva"),
+  /** Syntax: square brackets or braces; only parentheses group. */
+  UNSUPPORTED_BRACKET("Solo se pueden usar paréntesis para agrupar"),
   /** The rule does not apply to the referenced lines (wrong shape, or E→ used backwards). */
   RULE_NOT_APPLICABLE("La regla no se puede aplicar a las líneas indicadas"),
   /** A referenced formula is only part of a line, not the whole line. */
