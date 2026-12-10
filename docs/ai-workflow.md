@@ -126,3 +126,24 @@ Template for each phase:
   (`■`), whose only row is empty. It was a mistake in the test, not in the engine, and was fixed in
   its own commit.
 
+## Phase 1.3: normal forms
+
+- **What Claude did:**
+  - tests first: the bank cases, the five steps in order, each law with its letter, simplification
+    with constants, the clausal form and 4 jqwik properties (equivalent, in the requested form,
+    stable, prints back to the same formula);
+  - then `NormalForms`, `NormalForm`, `Clause`, `Literal` and `Law`.
+- **Decisions not in the specification:**
+  - The solucionario does not fix the order of literals and clauses, and sometimes writes `Q ∧ S`
+    where the steps give `S ∧ Q`. The bank acceptance compares results as sets of clauses, and also
+    checks that they are equivalent by truth table.
+  - Absorption is not applied, because step 5 does not list it. The solucionario agrees: it writes
+    `Q ∨ (Q ∧ S)`.
+  - Distributivity rewrites the right operand first, as the law is written: A ∨ (B ∧ C).
+  - `¬■ = □` and `¬□ = ■` are not in the module's table. They appear in the trace as "Negación de una
+    constante".
+  - A normal form is printed with each clause in parentheses when there are several, as the
+    solucionario writes it. The canonical printing would drop them under the UOC priorities.
+- **AI mistakes caught:** a first draft of step 5 was convoluted. It was rewritten before the first
+  run, and the tests passed.
+
