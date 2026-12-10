@@ -1,5 +1,6 @@
 package dev.jorgeolea.logic.api.error;
 
+import dev.jorgeolea.logic.api.web.Explanations;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -8,10 +9,19 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** Translates errors into RFC 9457 problem details with a {@code code} (and {@code column}). */
+/**
+ * Translates errors into RFC 9457 problem details with a {@code code}, the {@code column} when
+ * there is one, and the Spanish {@code explanation} of the code for the student.
+ */
 @RestControllerAdvice
 @org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE)
 public class ProblemAdvice {
+
+  private final Explanations explanations;
+
+  public ProblemAdvice(Explanations explanations) {
+    this.explanations = explanations;
+  }
 
   @ExceptionHandler(ApiException.class)
   ProblemDetail api(ApiException e) {
@@ -20,6 +30,10 @@ public class ProblemAdvice {
         e.status() == HttpStatus.BAD_REQUEST ? "Entrada no válida" : "Límite de cálculo superado");
     problem.setProperty("code", e.code());
     e.column().ifPresent(c -> problem.setProperty("column", c));
+    String explanation = explanations.error(e.code());
+    if (!explanation.isBlank()) {
+      problem.setProperty("explanation", explanation);
+    }
     return problem;
   }
 
