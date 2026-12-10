@@ -1,0 +1,28 @@
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header>
+  <p class="brand">Asistente de Lógica UOC</p>
+  <nav aria-label="Secciones">
+    <ul>
+      @for (l of links; track l.path) {
+        <li>
+          <a
+            [routerLink]="l.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: l.path === '/' }"
+            ariaCurrentWhenActive="page"
+            >{{ l.label }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>
+<footer>
+  <p>
+    Lógica de enunciados con la notación y la precedencia de la UOC. Herramienta de práctica no
+    oficial.
+  </p>
+</footer>

@@ -1,0 +1,201 @@
+[
+  {
+    "id": "pub-equivalence-01",
+    "type": "equivalence",
+    "left": "¬(K ∧ L)",
+    "right": "¬K ∨ ¬L"
+  },
+  {
+    "id": "pub-equivalence-02",
+    "type": "equivalence",
+    "left": "K → (L → M)",
+    "right": "K ∧ L → M"
+  },
+  {
+    "id": "pub-equivalence-03",
+    "type": "equivalence",
+    "left": "K ∧ L ∨ M",
+    "right": "K ∧ (L ∨ M)"
+  },
+  {
+    "id": "pub-equivalence-04",
+    "type": "equivalence",
+    "left": "K → L",
+    "right": "¬L → ¬K"
+  },
+  {
+    "id": "pub-nd-01",
+    "type": "natural-deduction",
+    "mode": "basic",
+    "input": "K → L, L → M ∴ K → M"
+  },
+  {
+    "id": "pub-nd-02",
+    "type": "natural-deduction",
+    "mode": "basic",
+    "input": "K ∧ L ∴ L ∧ K"
+  },
+  {
+    "id": "pub-nd-03",
+    "type": "natural-deduction",
+    "mode": "basic",
+    "input": "K ∨ L, K → M, L → M ∴ M"
+  },
+  {
+    "id": "pub-nd-04",
+    "type": "natural-deduction",
+    "mode": "basic",
+    "input": "K → L, ¬L ∴ ¬K"
+  },
+  {
+    "id": "pub-nd-05",
+    "type": "natural-deduction",
+    "mode": "full",
+    "input": "K → L, ¬L ∴ ¬K"
+  },
+  {
+    "id": "pub-nd-06",
+    "type": "natural-deduction",
+    "mode": "basic",
+    "input": "¬¬K ∴ K ∨ L"
+  },
+  {
+    "id": "pub-nd-07",
+    "type": "natural-deduction",
+    "mode": "basic",
+    "input": "K → L, L ∴ K"
+  },
+  {
+    "id": "pub-nd-08",
+    "type": "natural-deduction",
+    "mode": "basic",
+    "input": "K → L ∴ L"
+  },
+  {
+    "id": "pub-normal-form-01",
+    "type": "normal-form",
+    "form": "CNF",
+    "input": "K → L ∧ M"
+  },
+  {
+    "id": "pub-normal-form-02",
+    "type": "normal-form",
+    "form": "DNF",
+    "input": "(K ∨ L) ∧ ¬M"
+  },
+  {
+    "id": "pub-normal-form-03",
+    "type": "normal-form",
+    "form": "CNF",
+    "input": "¬(K ∧ L → M)"
+  },
+  {
+    "id": "pub-normal-form-04",
+    "type": "normal-form",
+    "form": "DNF",
+    "input": "¬(K → L) ∨ M"
+  },
+  {
+    "id": "pub-parse-01",
+    "type": "parse",
+    "input": "K ∧ L ∨ M"
+  },
+  {
+    "id": "pub-parse-02",
+    "type": "parse",
+    "input": "K ∨ L ∧ M"
+  },
+  {
+    "id": "pub-parse-03",
+    "type": "parse",
+    "input": "K → L → M"
+  },
+  {
+    "id": "pub-parse-04",
+    "type": "parse",
+    "input": "((¬(K → (¬L))) ∧ M)"
+  },
+  {
+    "id": "pub-parse-05",
+    "type": "parse",
+    "input": "~K & L -> M | N"
+  },
+  {
+    "id": "pub-parse-06",
+    "type": "parse",
+    "input": "K ∧ → L"
+  },
+  {
+    "id": "pub-parse-07",
+    "type": "parse",
+    "input": "K ↔ L"
+  },
+  {
+    "id": "pub-resolution-01",
+    "type": "resolution",
+    "strategy": "general",
+    "input": "K → L, L → M ∴ K → M"
+  },
+  {
+    "id": "pub-resolution-02",
+    "type": "resolution",
+    "strategy": "support-set",
+    "input": "K ∨ L, ¬K ∴ L"
+  },
+  {
+    "id": "pub-resolution-03",
+    "type": "resolution",
+    "strategy": "support-set",
+    "input": "K → L ∴ L → K"
+  },
+  {
+    "id": "pub-resolution-04",
+    "type": "resolution",
+    "strategy": "linear"
+  },
+  {
+    "id": "pub-table-01",
+    "type": "truth-table",
+    "input": "K → L ∧ ¬K"
+  },
+  {
+    "id": "pub-table-02",
+    "type": "truth-table",
+    "input": "(K → L) ∨ (L → K)"
+  },
+  {
+    "id": "pub-table-03",
+    "type": "truth-table",
+    "input": "K ∧ ¬(L → K)"
+  },
+  {
+    "id": "pub-table-04",
+    "type": "truth-table",
+    "input": "K ∨ L → M"
+  },
+  {
+    "id": "pub-validity-01",
+    "type": "validity",
+    "input": "K → L, L → M, K ∴ M"
+  },
+  {
+    "id": "pub-validity-02",
+    "type": "validity",
+    "input": "K → L, L ∴ K"
+  },
+  {
+    "id": "pub-validity-03",
+    "type": "validity",
+    "input": "K ∨ L, K → M ∴ M"
+  },
+  {
+    "id": "pub-validity-04",
+    "type": "validity",
+    "input": "K ∧ L, ¬K ∴ M"
+  },
+  {
+    "id": "pub-validity-05",
+    "type": "validity",
+    "input": "K ∧ L ∨ M ∴ K"
+  }
+]
