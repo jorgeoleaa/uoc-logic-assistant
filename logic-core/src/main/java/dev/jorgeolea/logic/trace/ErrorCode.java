@@ -17,6 +17,22 @@ public enum ErrorCode {
   UNSUPPORTED_BRACKET("Solo se pueden usar paréntesis para agrupar"),
   /** Semantics: more atoms than the configured limit. */
   TOO_MANY_ATOMS("El enunciado tiene demasiados átomos para calcular su tabla"),
+  /** A line of a written resolution or proof that cannot be read. */
+  MALFORMED_LINE("La línea no tiene el formato esperado"),
+  /** Resolution: a clause marked S is not in the initial set. */
+  CLAUSE_NOT_IN_SET("La cláusula no está en el conjunto inicial"),
+  /** Resolution: the clause is not a resolvent of the referenced clauses. */
+  WRONG_RESOLVENT("La cláusula no es una resolvente de las indicadas"),
+  /** Resolution: two complementary pairs eliminated in one step. */
+  TWO_PAIRS_AT_ONCE("Se han eliminado dos pares complementarios a la vez"),
+  /** Linear resolution: the eliminated literal is not the rightmost one of the trunk clause. */
+  RIGHTMOST_LITERAL_NOT_ELIMINATED("No se elimina el literal más a la derecha de la troncal"),
+  /** Linear resolution: the step does not continue from the previous trunk clause. */
+  NOT_LINEAR("El paso no parte de la troncal anterior"),
+  /** Resolution: the derivation does not end in □. */
+  EMPTY_CLAUSE_NOT_REACHED("La resolución no termina en la cláusula vacía"),
+  /** Resolution: the search exceeded its limit. */
+  RESOLUTION_LIMIT("La búsqueda supera el límite de cálculo"),
   /** The rule does not apply to the referenced lines (wrong shape, or E→ used backwards). */
   RULE_NOT_APPLICABLE("La regla no se puede aplicar a las líneas indicadas"),
   /** A referenced formula is only part of a line, not the whole line. */
