@@ -60,6 +60,18 @@ class FormulaApiTest {
   }
 
   @Test
+  void syntaxErrorCarriesAnExplanationForTheStudent() throws Exception {
+    mvc.perform(
+            postJson(
+                "/api/formulas/parse",
+                """
+                {"input": "P ∧ ∧ Q"}\
+                """))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.explanation", containsString("falta un átomo o un paréntesis")));
+  }
+
+  @Test
   void missingInputIs400() throws Exception {
     mvc.perform(postJson("/api/formulas/parse", "{}"))
         .andExpect(status().isBadRequest())
