@@ -267,3 +267,36 @@ semantics or normal forms, and reported:
     the project's advice, so the response had no `code`;
   - Jackson 3 rejects a missing primitive `boolean`, so optional flags are `Boolean`.
 
+## Phase 3: explanations and hints
+
+- **What Claude did:**
+  - tests first. Every hint is checked by the engine:
+    - normal-form steps are equivalences (jqwik);
+    - every suggested resolution or proof line passes its checker;
+    - following resolution hints reaches □ for every valid bank entry, in general and linear
+      resolution;
+    - following level-3 proof hints proves at least 80 % of the bank's valid proofs;
+  - then the `hint` package in `logic-core`:
+    - `NormalFormHints`: the next law of the method;
+    - `ResolutionHints`: the next line of an engine refutation of what is written;
+    - `NaturalDeductionHints` with a `Prover`;
+  - and `POST /api/hints` plus `messages.properties` (one explanation per error code, rule and law)
+    in `logic-api`.
+- **Result:** following only level-3 hints proves **62 of the 64** valid natural deduction
+  entries of the bank (97 %; uoc-13e-1 and uoc-13e-2 are not finished).
+- **Design:**
+  - The prover follows section 2.3 of the module: introduce the goal's main connective, work
+    forward with E∧, E→ and E¬, use E→ backwards, prove by cases with E∨, and as a last resort
+    reduce to the absurd.
+  - While the student's lines are a prefix of the proof the prover finds from the premises, the
+    hint is that proof's next line. When the student has taken another path, the plan of each
+    open subproof is inferred from its hypothesis and the goal.
+  - Hints only use the basic rules, so they are valid in both modes.
+- **AI mistakes caught by the tests:**
+  - the first prover looped: it iterated a line the scope already had, and it reopened a case of
+    the same disjunction inside itself;
+  - inferring the plan of each subproof from scratch at every hint was unstable (10g never ended).
+    It was solved by following the prover's own proof while the student does;
+  - the test for the normal-form hint expected ¬P ∨ Q ∧ R. Under the UOC precedence that reads as
+    (¬P ∨ Q) ∧ R; the right answer is ¬P ∨ (Q ∧ R).
+
