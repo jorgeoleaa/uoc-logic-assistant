@@ -15,31 +15,70 @@ class SyntaxErrorTest {
 
   static Stream<Arguments> errors() {
     return Stream.of(
-        Arguments.of("P ∧", ErrorCode.UNEXPECTED_TOKEN, 4,
+        Arguments.of(
+            "P ∧",
+            ErrorCode.UNEXPECTED_TOKEN,
+            4,
             "columna 4: se esperaba un átomo o '(' y se encontró el final de la entrada"),
-        Arguments.of("∧ P", ErrorCode.UNEXPECTED_TOKEN, 1,
+        Arguments.of(
+            "∧ P",
+            ErrorCode.UNEXPECTED_TOKEN,
+            1,
             "columna 1: se esperaba un átomo o '(' y se encontró '∧'"),
-        Arguments.of("(P ∧ Q", ErrorCode.UNEXPECTED_TOKEN, 7,
+        Arguments.of(
+            "(P ∧ Q",
+            ErrorCode.UNEXPECTED_TOKEN,
+            7,
             "columna 7: se esperaba una conectiva o ')' y se encontró el final de la entrada"),
-        Arguments.of("P ∧ Q)", ErrorCode.UNEXPECTED_TOKEN, 6,
+        Arguments.of(
+            "P ∧ Q)",
+            ErrorCode.UNEXPECTED_TOKEN,
+            6,
             "columna 6: se esperaba una conectiva o el final de la entrada y se encontró ')'"),
-        Arguments.of("PQ", ErrorCode.UNEXPECTED_TOKEN, 2,
+        Arguments.of(
+            "PQ",
+            ErrorCode.UNEXPECTED_TOKEN,
+            2,
             "columna 2: se esperaba una conectiva o el final de la entrada y se encontró 'Q'"),
-        Arguments.of("P ↔ Q", ErrorCode.UNSUPPORTED_CONNECTIVE, 3,
+        Arguments.of(
+            "P ↔ Q",
+            ErrorCode.UNSUPPORTED_CONNECTIVE,
+            3,
             "columna 3: el módulo no usa '↔'; escribe (A → B) ∧ (B → A)"),
-        Arguments.of("p ∧ q", ErrorCode.UNKNOWN_SYMBOL, 1,
+        Arguments.of(
+            "p ∧ q",
+            ErrorCode.UNKNOWN_SYMBOL,
+            1,
             "columna 1: el símbolo 'p' no forma parte del lenguaje; los átomos se escriben en mayúscula"),
-        Arguments.of("P v Q", ErrorCode.UNKNOWN_SYMBOL, 3,
+        Arguments.of(
+            "P v Q",
+            ErrorCode.UNKNOWN_SYMBOL,
+            3,
             "columna 3: el símbolo 'v' no forma parte del lenguaje; para la disyunción usa '∨' o '|'"),
-        Arguments.of("P ∧ ∧ Q", ErrorCode.UNEXPECTED_TOKEN, 5,
+        Arguments.of(
+            "P ∧ ∧ Q",
+            ErrorCode.UNEXPECTED_TOKEN,
+            5,
             "columna 5: se esperaba un átomo o '(' y se encontró '∧'"),
-        Arguments.of("", ErrorCode.UNEXPECTED_TOKEN, 1,
+        Arguments.of(
+            "",
+            ErrorCode.UNEXPECTED_TOKEN,
+            1,
             "columna 1: se esperaba un átomo o '(' y se encontró el final de la entrada"),
-        Arguments.of("[P ∧ Q]", ErrorCode.UNSUPPORTED_BRACKET, 1,
+        Arguments.of(
+            "[P ∧ Q]",
+            ErrorCode.UNSUPPORTED_BRACKET,
+            1,
             "columna 1: usa paréntesis '(' y ')' en lugar de '['"),
-        Arguments.of("P - Q", ErrorCode.UNKNOWN_SYMBOL, 3,
+        Arguments.of(
+            "P - Q",
+            ErrorCode.UNKNOWN_SYMBOL,
+            3,
             "columna 3: el símbolo '-' no forma parte del lenguaje"),
-        Arguments.of("P ⊕ Q", ErrorCode.UNSUPPORTED_CONNECTIVE, 3,
+        Arguments.of(
+            "P ⊕ Q",
+            ErrorCode.UNSUPPORTED_CONNECTIVE,
+            3,
             "columna 3: el módulo no usa '⊕'; escribe (A ∨ B) ∧ ¬(A ∧ B)"));
   }
 
@@ -68,12 +107,16 @@ class SyntaxErrorTest {
 
   static Stream<Arguments> argumentErrors() {
     return Stream.of(
-        Arguments.of("P → Q", 6,
+        Arguments.of(
+            "P → Q",
+            6,
             "columna 6: se esperaba una conectiva, ',' o '∴' y se encontró el final de la entrada"),
         Arguments.of("P, ∴ Q", 4, "columna 4: se esperaba un átomo o '(' y se encontró '∴'"),
-        Arguments.of("P ∴", 4,
-            "columna 4: se esperaba un átomo o '(' y se encontró el final de la entrada"),
-        Arguments.of("P ∴ Q ∴ R", 7,
+        Arguments.of(
+            "P ∴", 4, "columna 4: se esperaba un átomo o '(' y se encontró el final de la entrada"),
+        Arguments.of(
+            "P ∴ Q ∴ R",
+            7,
             "columna 7: se esperaba una conectiva o el final de la entrada y se encontró '∴'"));
   }
 }

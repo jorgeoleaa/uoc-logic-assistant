@@ -31,7 +31,8 @@ class TruthTableTest {
     TruthTable t = table("P ∧ Q").table();
 
     assertThat(t.rows()).hasSize(4);
-    assertThat(t.rows()).extracting(r -> r.interpretation().toString())
+    assertThat(t.rows())
+        .extracting(r -> r.interpretation().toString())
         .containsExactly("P=V, Q=V", "P=V, Q=F", "P=F, Q=V", "P=F, Q=F");
   }
 
@@ -90,10 +91,12 @@ class TruthTableTest {
   void traceStatesTheClassification() {
     var result = Semantics.standard().truthTable(f("P ∨ ¬P"));
 
-    assertThat(result.steps()).last().satisfies(s -> {
-      assertThat(s.rule()).isEqualTo("Clasificación");
-      assertThat(s.description()).contains("tautología");
-    });
+    assertThat(result.steps())
+        .last()
+        .satisfies(s -> {
+          assertThat(s.rule()).isEqualTo("Clasificación");
+          assertThat(s.description()).contains("tautología");
+        });
   }
 
   @Test

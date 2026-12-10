@@ -27,7 +27,9 @@ class ValidityTest {
     ValidityVerdict v = check("P → Q, Q ∴ P");
 
     assertThat(v.valid()).isFalse();
-    assertThat(v.counterexamples()).extracting(Interpretation::toString).containsExactly("P=F, Q=V");
+    assertThat(v.counterexamples())
+        .extracting(Interpretation::toString)
+        .containsExactly("P=F, Q=V");
   }
 
   @Test
@@ -69,9 +71,9 @@ class ValidityTest {
   @Test
   void traceNamesInconsistency() {
     var result =
-        Semantics.standard()
-            .validity(Parser.parseArgument("P, ¬P ∴ Q").toOptional().orElseThrow());
+        Semantics.standard().validity(Parser.parseArgument("P, ¬P ∴ Q").toOptional().orElseThrow());
 
-    assertThat(result.steps()).anySatisfy(s -> assertThat(s.description()).contains("inconsistentes"));
+    assertThat(result.steps())
+        .anySatisfy(s -> assertThat(s.description()).contains("inconsistentes"));
   }
 }

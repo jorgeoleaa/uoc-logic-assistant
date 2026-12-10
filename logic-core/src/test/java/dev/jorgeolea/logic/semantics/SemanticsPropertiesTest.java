@@ -22,26 +22,35 @@ class SemanticsPropertiesTest {
     TruthTable t = semantics.truthTable(f).toOptional().orElseThrow().table();
 
     assertThat(t.rows()).hasSize(1 << t.atoms().size());
-    assertThat(t.rows().getFirst().interpretation().values()).containsOnly(true);
+    assertThat(t.rows().getFirst().interpretation().values()).allMatch(v -> v);
     assertThat(t.columns().getLast()).isEqualTo(f);
   }
 
   @Property
   void tautologyIffNegationIsAntinomy(@ForAll("formulas") Formula f) {
-    boolean tautology = semantics.truthTable(f).toOptional().orElseThrow().classification() == Classification.TAUTOLOGY;
+    boolean tautology =
+        semantics.truthTable(f).toOptional().orElseThrow().classification()
+            == Classification.TAUTOLOGY;
     boolean negationAntinomy =
-        semantics.truthTable(new Not(f)).toOptional().orElseThrow().classification() == Classification.ANTINOMY;
+        semantics.truthTable(new Not(f)).toOptional().orElseThrow().classification()
+            == Classification.ANTINOMY;
 
     assertThat(tautology).isEqualTo(negationAntinomy);
   }
 
   @Property
   void validIffPremisesAndNegatedConclusionAreUnsatisfiable(
-      @ForAll("formulas") Formula p1, @ForAll("formulas") Formula p2, @ForAll("formulas") Formula c) {
+      @ForAll("formulas") Formula p1,
+      @ForAll("formulas") Formula p2,
+      @ForAll("formulas") Formula c) {
     boolean valid =
         semantics.validity(new Argument(List.of(p1, p2), c)).toOptional().orElseThrow().valid();
     Classification joint =
-        semantics.truthTable(new And(new And(p1, p2), new Not(c))).toOptional().orElseThrow().classification();
+        semantics
+            .truthTable(new And(new And(p1, p2), new Not(c)))
+            .toOptional()
+            .orElseThrow()
+            .classification();
 
     assertThat(valid).isEqualTo(joint == Classification.ANTINOMY);
   }
@@ -62,7 +71,9 @@ class SemanticsPropertiesTest {
   @Property
   void equivalenceIsReflexiveAndDoubleNegationHolds(@ForAll("formulas") Formula f) {
     assertThat(semantics.equivalence(f, f).toOptional().orElseThrow().equivalent()).isTrue();
-    assertThat(semantics.equivalence(f, new Not(new Not(f))).toOptional().orElseThrow().equivalent()).isTrue();
+    assertThat(
+            semantics.equivalence(f, new Not(new Not(f))).toOptional().orElseThrow().equivalent())
+        .isTrue();
   }
 
   @Property

@@ -15,14 +15,17 @@ public final class FormulaArbitraries {
   public static Arbitrary<Formula> formulas(int depth, String atoms) {
     Arbitrary<Formula> leaf =
         Arbitraries.frequencyOf(
-            net.jqwik.api.Tuple.of(10, Arbitraries.of(atoms.chars().mapToObj(c -> (Formula) new Atom((char) c)).toList())),
+            net.jqwik.api.Tuple.of(
+                10,
+                Arbitraries.of(atoms.chars().mapToObj(c -> (Formula) new Atom((char) c)).toList())),
             net.jqwik.api.Tuple.of(1, Arbitraries.of(new Top(), new Bottom())));
     return formulas(depth, leaf);
   }
 
   /** Formulas without ■ and □. */
   public static Arbitrary<Formula> plainFormulas(int depth, String atoms) {
-    return formulas(depth, Arbitraries.of(atoms.chars().mapToObj(c -> (Formula) new Atom((char) c)).toList()));
+    return formulas(
+        depth, Arbitraries.of(atoms.chars().mapToObj(c -> (Formula) new Atom((char) c)).toList()));
   }
 
   private static Arbitrary<Formula> formulas(int depth, Arbitrary<Formula> leaf) {
