@@ -71,4 +71,33 @@ class ProofVerifierTest {
     assertThat(result.steps()).hasSize(3);
     assertThat(result.steps().getLast().rule()).isEqualTo("I∧ 1, 2");
   }
+
+  @Test
+  void aSiblingHypothesisOnlyServesEOr() {
+    var v = ProofTestSupport.full("∴ Q → Q", "1 | P H\n2 | Q H\n3 Q → Q I→ 2, 2");
+    assertThat(codes(v, 3)).contains(ErrorCode.BAD_SUBPROOF_CLOSE);
+  }
+
+  @Test
+  void eOrReferencesTheEndOfEachCase() {
+    var v =
+        ProofTestSupport.full(
+            "P ∨ Q, R ∴ R",
+            """
+            1 P ∨ Q P
+            2 R P
+            3 | P H
+            4 | R it 2
+            5 | Q H
+            6 | R it 2
+            7 R E∨ 1, 2, 2
+            """);
+    assertThat(codes(v, 7)).isNotEmpty();
+  }
+
+  @Test
+  void iImpliesNeedsBInsideTheSubproof() {
+    var v = ProofTestSupport.full("Q ∴ P → Q", "1 Q P\n2 | P H\n3 P → Q I→ 2, 1");
+    assertThat(codes(v, 3)).isNotEmpty();
+  }
 }

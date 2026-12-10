@@ -171,4 +171,23 @@ class ResolutionCheckerTest {
     assertThat(result.isOk()).isFalse();
     assertThat(result.errors().getFirst().code()).isEqualTo(ErrorCode.MALFORMED_LINE);
   }
+
+  @Test
+  void aTautologicalResolventIsDiscardedNotWritten() {
+    var set =
+        java.util.List.of(
+            dev.jorgeolea.logic.normalform.Clause.of(
+                dev.jorgeolea.logic.normalform.Literal.positive('P'),
+                dev.jorgeolea.logic.normalform.Literal.positive('Q')),
+            dev.jorgeolea.logic.normalform.Clause.of(
+                dev.jorgeolea.logic.normalform.Literal.negative('P'),
+                dev.jorgeolea.logic.normalform.Literal.negative('Q')));
+    var checked =
+        ResolutionChecker.check(set, "1 P ∨ Q S\n2 ¬P ∨ ¬Q S\n3 Q ∨ ¬Q R 1, 2", false)
+            .toOptional()
+            .orElseThrow();
+    org.assertj.core.api.Assertions.assertThat(checked.lines().get(2).errors())
+        .extracting(e -> e.code())
+        .containsExactly(dev.jorgeolea.logic.trace.ErrorCode.WRONG_RESOLVENT);
+  }
 }
