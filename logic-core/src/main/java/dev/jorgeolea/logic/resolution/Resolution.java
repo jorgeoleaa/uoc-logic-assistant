@@ -323,7 +323,9 @@ public final class Resolution {
         candidates.add(i);
       }
       for (int b = 0; b < branch.size() - 1; b++) {
-        candidates.add(branch.get(b));
+        if (branch.get(b) >= initial.size()) { // C0 is already among the clauses of S
+          candidates.add(branch.get(b));
+        }
       }
       Clause lastFailed = null;
       for (int lateralIndex : candidates) {

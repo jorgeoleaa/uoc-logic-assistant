@@ -40,4 +40,36 @@ final class Subproofs {
     }
     return true;
   }
+
+  /** The line is in the subproof itself (B of I→ must be reached inside it). */
+  static boolean inside(ProofContext c, Scope s, int number, List<EngineError> errors) {
+    int index = c.index(number).orElse(-1);
+    if (index < 0 || c.scope(index) != s) {
+      errors.add(
+          EngineError.of(
+              ErrorCode.RULE_NOT_APPLICABLE,
+              "La línea "
+                  + number
+                  + " tiene que estar dentro de la subdeducción que empieza en la "
+                  + c.lines.get(s.hypothesis).number()
+                  + " (usa it para traer una línea de fuera)"));
+      return false;
+    }
+    return true;
+  }
+
+  /** The line is the last one of the subproof (the end of each case of E∨). */
+  static boolean last(ProofContext c, Scope s, int number, List<EngineError> errors) {
+    if (c.index(number).orElse(-1) != s.last) {
+      errors.add(
+          EngineError.of(
+              ErrorCode.RULE_NOT_APPLICABLE,
+              "E∨ cita el final de cada subdeducción: la de la línea "
+                  + c.lines.get(s.hypothesis).number()
+                  + " acaba en la "
+                  + c.lines.get(s.last).number()));
+      return false;
+    }
+    return true;
+  }
 }

@@ -165,6 +165,13 @@ public final class ResolutionChecker {
             .distinct()
             .filter(l -> b.literals().contains(l.complement()))
             .toList();
+    if (w.literals().stream().anyMatch(l -> w.literals().contains(l.complement()))) {
+      errors.add(
+          EngineError.of(
+              ErrorCode.WRONG_RESOLVENT,
+              at + "la resolvente tiene un par complementario: es un teorema (■) y se descarta"));
+      return;
+    }
     if (pairs.isEmpty()) {
       errors.add(
           EngineError.of(

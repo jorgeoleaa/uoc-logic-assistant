@@ -55,6 +55,7 @@ public final class ProofVerifier {
     for (int i = 0; i < lines.size(); i++) {
       ProofLine line = lines.get(i);
       List<EngineError> errors = new ArrayList<>(structure(lines, i));
+      errors.addAll(siblings(context, i));
       if (line.rule().derived() && mode == Mode.BASIC) {
         errors.add(
             EngineError.of(
@@ -111,6 +112,26 @@ public final class ProofVerifier {
           EngineError.of(
               ErrorCode.BAD_SUBPROOF_CLOSE,
               "Una subdeducción se cierra solo con I→, I¬ o E∨, y de nivel en nivel"));
+    }
+    return List.of();
+  }
+
+  /** Two consecutive subproofs (a hypothesis at the same level) are the two cases of an E∨. */
+  private static List<EngineError> siblings(ProofContext c, int i) {
+    if (c.siblingClosedBy(i).flatMap(c::previousSibling).isPresent()) {
+      return List.of(
+          EngineError.of(
+              ErrorCode.BAD_SUBPROOF_CLOSE,
+              "E∨ tiene dos casos: no se pueden abrir tres subdeducciones seguidas"));
+    }
+    var closed = c.closedBy(i);
+    if (closed.isPresent()
+        && closed.flatMap(c::previousSibling).isPresent()
+        && c.lines.get(i).rule() != Rule.OR_ELIM) {
+      return List.of(
+          EngineError.of(
+              ErrorCode.BAD_SUBPROOF_CLOSE,
+              "Dos subdeducciones seguidas solo se cierran juntas con E∨"));
     }
     return List.of();
   }

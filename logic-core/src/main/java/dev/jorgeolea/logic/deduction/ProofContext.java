@@ -70,6 +70,22 @@ final class ProofContext {
     return closed != null && closed.parent == scope(index) ? Optional.of(closed) : Optional.empty();
   }
 
+  /** For a hypothesis at the same level as the previous line: the subproof it closes. */
+  Optional<Scope> siblingClosedBy(int index) {
+    ProofLine line = lines.get(index);
+    if (index == 0
+        || line.rule() != Rule.HYPOTHESIS
+        || line.level() == 0
+        || lines.get(index - 1).level() != line.level()) {
+      return Optional.empty();
+    }
+    Scope s = scope(index - 1);
+    while (s != null && s.depth > line.level()) {
+      s = s.parent;
+    }
+    return Optional.ofNullable(s).filter(x -> x.depth == line.level());
+  }
+
   /** The subproof with the same parent that ended right before {@code s} was opened. */
   Optional<Scope> previousSibling(Scope s) {
     return scopes.stream()
