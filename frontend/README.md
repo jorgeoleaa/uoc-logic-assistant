@@ -11,4 +11,4 @@ npm run examples            # regenerate public/examples.json from bank/public
 ```
 
 `npm run e2e` needs `./mvnw package` first, for the API jar. A deployment sets
-`window.LOGIC_API_URL` in `index.html` when the API is on another origin.
+`window.LOGIC_API_URL` in `public/config.js` when the API is on another origin.
