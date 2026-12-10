@@ -175,3 +175,21 @@ Template for each phase:
     with a derivation that did not reach □;
   - a checker test had a line that was not even a resolvent.
 
+## Phase 1.5a: natural deduction, basic rules
+
+- **What Claude did:** tests first (the format, each of the 9 rules with the module's misuses,
+  scopes, subproof closing, the conclusion in the main scope, derived rules refused in `basic`
+  mode, and bank acceptance of the 58 `basic` entries). Then `ProofParser`, `ProofContext` (the
+  scope model), one `RuleValidator` class per rule and `ProofVerifier`.
+- **Decisions not in the specification:**
+  - A hypothesis at the same level as the previous line opens a sibling subproof (the second case
+    of E∨). E∨ takes the last closed subproof and the sibling that ended right before it.
+  - I→ and I¬ require B (and ¬B) to be lines **directly** in the subproof being closed, as the
+    module does with `it`; an outer line has to be iterated in first.
+  - NOT_FREE is given when the formula the rule needs appears only inside a referenced line (I∧,
+    `it`, the antecedent of E→); otherwise RULE_NOT_APPLICABLE.
+  - A line that leaves a subproof without I→, I¬ or E∨ gets BAD_SUBPROOF_CLOSE, in addition to
+    any inaccessible reference.
+- **Open question for Jorge:** the error codes of the `bank/uoc` entries 12a–12g are still a
+  proposal (their `review` field). The verifier gives at least those codes at those lines.
+
