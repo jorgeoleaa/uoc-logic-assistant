@@ -222,3 +222,48 @@ Template for each phase:
   the specification. The bank test skips this entry and says why, until Jorge decides whether it
   is an erratum (and the bank gets its own commit) or I¬ should also give A from hypothesis ¬A.
 
+## Phase 1: domain review (1.2 to 1.5b)
+
+The `domain-reviewer` agent ran on the commits from 1.2 to 1.5b. It found no major error in
+semantics or normal forms, and reported:
+
+- **major, fixed:** a hypothesis at the same level as the previous line closed the previous
+  subproof without any rule, even when no E∨ followed. Now two consecutive subproofs only close
+  together with E∨ (BAD_SUBPROOF_CLOSE otherwise), and a third consecutive one is refused.
+- **minor, fixed:** E∨ accepted any accessible line as the end of a case. It now requires the last
+  line of each subproof ("acaba en C"). The 1.5b relaxation is kept only for I¬, where uoc-14f
+  supports it. B of I→ must be inside the subproof.
+- **minor, fixed:** the resolution checker accepted a tautological resolvent, which the
+  specification says is discarded.
+- **minor, fixed:** linear resolution tried C0 twice as a lateral (once from S and once as an
+  earlier trunk clause). The verdict was unaffected, but the trace was repetitive.
+- **minor, open question for Jorge:** step 5 of the normal forms (idempotence) does not merge
+  clauses that differ only in the order of their literals: (P ∨ Q) ∧ (Q ∨ P) keeps both. Step 5
+  does not list commutativity. Should the engine merge them?
+
+**To ratify (Jorge):**
+
+- MT, SD, QS and Res with implicit double negation;
+- I¬ with B or ¬B from an enclosing scope;
+- the uoc-13d-1 erratum.
+
+## Phase 2: REST API
+
+- **What Claude did:**
+  - MockMvc tests first, one class per area: parse, truth table, equivalence, normal form,
+    resolution, resolution check and natural deduction check. They cover the errors (400 with code
+    and column, 422 for limits), OpenAPI and CORS;
+  - then thin controllers over an `Engine` facade that applies the limits, DTO records (the
+    engine model is not exposed), and a `@RestControllerAdvice` that returns RFC 9457 problem
+    details with a `code` property.
+- **Decisions:**
+  - `/api/truth-table` takes a formula or an argument; it is an argument when it has ∴ or `:.`;
+  - the defaults are `strategy=general`, `simplify=false`, `linear=false` and `mode=full`;
+  - `/api/hints` arrives with Phase 3;
+  - the limits are in `logic.limits.*`: 2000 characters, 10 atoms, 20 000 resolution steps and
+    5 s, with the computation on a virtual thread. CORS origins are in `logic.cors.allowed-origins`.
+- **AI mistakes caught by the tests:**
+  - `spring.mvc.problemdetails.enabled` registered Spring's own handler, which answered before
+    the project's advice, so the response had no `code`;
+  - Jackson 3 rejects a missing primitive `boolean`, so optional flags are `Boolean`.
+
