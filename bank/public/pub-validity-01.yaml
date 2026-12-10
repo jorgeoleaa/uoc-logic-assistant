@@ -1,0 +1,8 @@
+id: "pub-validity-01"
+logic: "propositional"
+source: "original"
+type: "validity"
+input: "K → L, L → M, K ∴ M"
+expected:
+  valid: true
+  inconsistentPremises: false

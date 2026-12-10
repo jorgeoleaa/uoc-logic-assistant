@@ -1,0 +1,8 @@
+id: "pub-normal-form-03"
+logic: "propositional"
+source: "original"
+type: "normal-form"
+form: "CNF"
+input: "¬(K ∧ L → M)"
+expected:
+  result: "K ∧ L ∧ ¬M"

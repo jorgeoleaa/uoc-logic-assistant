@@ -1,0 +1,12 @@
+id: "pub-nd-05"
+logic: "propositional"
+source: "original"
+type: "natural-deduction"
+mode: "full"
+input: "K → L, ¬L ∴ ¬K"
+expected:
+  valid: true
+solution: |
+  1   K → L   P
+  2   ¬L      P
+  3   ¬K      MT 1, 2

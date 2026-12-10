@@ -1,0 +1,12 @@
+id: "pub-validity-02"
+logic: "propositional"
+source: "original"
+type: "validity"
+input: "K → L, L ∴ K"
+expected:
+  valid: false
+  inconsistentPremises: false
+  counterexamples:
+    - "K": "F"
+      "L": "V"
+notes: "Se listan todos los contraejemplos, en el orden de las filas de la tabla."

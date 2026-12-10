@@ -1,0 +1,7 @@
+id: "pub-parse-06"
+logic: "propositional"
+source: "original"
+type: "parse"
+input: "K ∧ → L"
+expected:
+  wellFormed: false

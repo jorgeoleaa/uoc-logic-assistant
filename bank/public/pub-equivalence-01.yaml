@@ -1,0 +1,11 @@
+id: "pub-equivalence-01"
+logic: "propositional"
+source: "original"
+type: "equivalence"
+left: "¬(K ∧ L)"
+right: "¬K ∨ ¬L"
+expected:
+  equivalent: true
+  atoms: ["K", "L"]
+  leftValues: ["F", "V", "V", "V"]
+  rightValues: ["F", "V", "V", "V"]

@@ -1,0 +1,17 @@
+id: "pub-nd-03"
+logic: "propositional"
+source: "original"
+type: "natural-deduction"
+mode: "basic"
+input: "K ∨ L, K → M, L → M ∴ M"
+expected:
+  valid: true
+solution: |
+  1   K ∨ L   P
+  2   K → M   P
+  3   L → M   P
+  4   | K     H
+  5   | M     E→ 2, 4
+  6   | L     H
+  7   | M     E→ 3, 6
+  8   M       E∨ 1, 5, 7

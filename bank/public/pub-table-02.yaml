@@ -1,0 +1,9 @@
+id: "pub-table-02"
+logic: "propositional"
+source: "original"
+type: "truth-table"
+input: "(K → L) ∨ (L → K)"
+expected:
+  atoms: ["K", "L"]
+  values: ["V", "V", "V", "V"]
+  classification: "tautology"

@@ -1,0 +1,10 @@
+id: "pub-parse-05"
+logic: "propositional"
+source: "original"
+type: "parse"
+input: "~K & L -> M | N"
+expected:
+  wellFormed: true
+  canonical: "¬K ∧ L → M ∨ N"
+  parenthesized: "((¬K) ∧ L) → (M ∨ N)"
+notes: "Entrada con los alias ASCII."

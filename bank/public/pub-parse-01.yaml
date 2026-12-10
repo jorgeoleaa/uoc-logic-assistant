@@ -1,0 +1,10 @@
+id: "pub-parse-01"
+logic: "propositional"
+source: "original"
+type: "parse"
+input: "K ∧ L ∨ M"
+expected:
+  wellFormed: true
+  canonical: "K ∧ L ∨ M"
+  parenthesized: "(K ∧ L) ∨ M"
+notes: "∧ y ∨ tienen la misma prioridad y se agrupan de izquierda a derecha."

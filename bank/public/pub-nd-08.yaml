@@ -1,0 +1,18 @@
+id: "pub-nd-08"
+logic: "propositional"
+source: "original"
+type: "natural-deduction"
+mode: "basic"
+input: "K → L ∴ L"
+expected:
+  valid: false
+  errors:
+    - line: 5
+      code: "INACCESSIBLE_REFERENCE"
+      reason: "it saca L de una subdeducción ya cerrada."
+solution: |
+  1   K → L   P
+  2   | K     H
+  3   | L     E→ 1, 2
+  4   K → L   I→ 2, 3
+  5   L       it 3

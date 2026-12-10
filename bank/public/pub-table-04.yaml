@@ -1,0 +1,9 @@
+id: "pub-table-04"
+logic: "propositional"
+source: "original"
+type: "truth-table"
+input: "K ∨ L → M"
+expected:
+  atoms: ["K", "L", "M"]
+  values: ["V", "F", "V", "F", "V", "F", "V", "V"]
+  classification: "contingent"

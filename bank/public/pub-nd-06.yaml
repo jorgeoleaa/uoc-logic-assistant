@@ -1,0 +1,12 @@
+id: "pub-nd-06"
+logic: "propositional"
+source: "original"
+type: "natural-deduction"
+mode: "basic"
+input: "¬¬K ∴ K ∨ L"
+expected:
+  valid: true
+solution: |
+  1   ¬¬K     P
+  2   K       E¬ 1
+  3   K ∨ L   I∨ 2

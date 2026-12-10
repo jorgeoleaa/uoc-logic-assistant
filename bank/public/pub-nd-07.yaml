@@ -1,0 +1,16 @@
+id: "pub-nd-07"
+logic: "propositional"
+source: "original"
+type: "natural-deduction"
+mode: "basic"
+input: "K → L, L ∴ K"
+expected:
+  valid: false
+  errors:
+    - line: 3
+      code: "RULE_NOT_APPLICABLE"
+      reason: "E→ al revés: de L y K → L no se obtiene K."
+solution: |
+  1   K → L   P
+  2   L       P
+  3   K       E→ 1, 2

@@ -1,0 +1,17 @@
+id: "pub-resolution-02"
+logic: "propositional"
+source: "original"
+type: "resolution"
+strategy: "support-set"
+input: "K ∨ L, ¬K ∴ L"
+clauses: ["K ∨ L", "¬K", "¬L"]
+supportSet: ["¬L"]
+expected:
+  valid: true
+  inconsistentPremises: false
+solution: |
+  1   K ∨ L   S
+  2   ¬K      S
+  3   ¬L      S
+  4   K       R 3, 1
+  5   □       R 4, 2

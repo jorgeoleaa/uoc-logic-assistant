@@ -1,0 +1,8 @@
+id: "pub-parse-04"
+logic: "propositional"
+source: "original"
+type: "parse"
+input: "((¬(K → (¬L))) ∧ M)"
+expected:
+  wellFormed: true
+  canonical: "¬(K → ¬L) ∧ M"

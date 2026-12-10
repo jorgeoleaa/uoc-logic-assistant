@@ -1,0 +1,12 @@
+id: "pub-resolution-03"
+logic: "propositional"
+source: "original"
+type: "resolution"
+strategy: "support-set"
+input: "K → L ∴ L → K"
+clauses: ["¬K ∨ L", "L", "¬K"]
+supportSet: ["L", "¬K"]
+expected:
+  valid: false
+  inconsistentPremises: false
+notes: "Ninguna pareja de cláusulas tiene literales complementarios: no se puede llegar a □."

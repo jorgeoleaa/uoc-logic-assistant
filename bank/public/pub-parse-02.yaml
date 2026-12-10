@@ -1,0 +1,10 @@
+id: "pub-parse-02"
+logic: "propositional"
+source: "original"
+type: "parse"
+input: "K ∨ L ∧ M"
+expected:
+  wellFormed: true
+  canonical: "K ∨ L ∧ M"
+  parenthesized: "(K ∨ L) ∧ M"
+notes: "Con la precedencia UOC no es K ∨ (L ∧ M)."

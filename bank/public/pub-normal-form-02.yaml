@@ -1,0 +1,8 @@
+id: "pub-normal-form-02"
+logic: "propositional"
+source: "original"
+type: "normal-form"
+form: "DNF"
+input: "(K ∨ L) ∧ ¬M"
+expected:
+  result: "(K ∧ ¬M) ∨ (L ∧ ¬M)"

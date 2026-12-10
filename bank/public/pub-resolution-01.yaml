@@ -1,0 +1,18 @@
+id: "pub-resolution-01"
+logic: "propositional"
+source: "original"
+type: "resolution"
+strategy: "general"
+input: "K → L, L → M ∴ K → M"
+clauses: ["¬K ∨ L", "¬L ∨ M", "K", "¬M"]
+expected:
+  valid: true
+  inconsistentPremises: false
+solution: |
+  1   ¬K ∨ L   S
+  2   ¬L ∨ M   S
+  3   K        S
+  4   ¬M       S
+  5   L        R 3, 1
+  6   M        R 5, 2
+  7   □        R 6, 4

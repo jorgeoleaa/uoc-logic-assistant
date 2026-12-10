@@ -1,0 +1,15 @@
+id: "pub-nd-01"
+logic: "propositional"
+source: "original"
+type: "natural-deduction"
+mode: "basic"
+input: "K → L, L → M ∴ K → M"
+expected:
+  valid: true
+solution: |
+  1   K → L   P
+  2   L → M   P
+  3   | K     H
+  4   | L     E→ 1, 3
+  5   | M     E→ 2, 4
+  6   K → M   I→ 3, 5
