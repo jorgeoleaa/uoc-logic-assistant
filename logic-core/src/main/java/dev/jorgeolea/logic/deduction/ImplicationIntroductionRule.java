@@ -26,7 +26,7 @@ final class ImplicationIntroductionRule implements RuleValidator {
       return errors;
     }
     if (!Subproofs.isHypothesis(c, s, c.lines.get(i).refs().get(0), errors)
-        || !Subproofs.directlyIn(c, s, c.lines.get(i).refs().get(1), errors)) {
+        || !Subproofs.accessibleFrom(c, s, c.lines.get(i).refs().get(1), errors)) {
       return errors;
     }
     Formula expected = new Implies(refs.get().get(0), refs.get().get(1));

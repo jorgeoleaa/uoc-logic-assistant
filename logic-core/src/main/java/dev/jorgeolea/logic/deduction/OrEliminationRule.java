@@ -38,8 +38,8 @@ final class OrEliminationRule implements RuleValidator {
           EngineError.of(
               ErrorCode.INACCESSIBLE_REFERENCE, "La línea " + numbers.get(0) + " no es accesible"));
     }
-    if (!Subproofs.directlyIn(c, first.get(), numbers.get(1), errors)
-        || !Subproofs.directlyIn(c, closed.get(), numbers.get(2), errors)) {
+    if (!Subproofs.accessibleFrom(c, first.get(), numbers.get(1), errors)
+        || !Subproofs.accessibleFrom(c, closed.get(), numbers.get(2), errors)) {
       return errors;
     }
     Formula d = c.lines.get(disjunction.get()).formula();

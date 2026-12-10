@@ -28,6 +28,13 @@ public final class ProofVerifier {
     VALIDATORS.put(Rule.NOT_INTRO, new NegationIntroductionRule());
     VALIDATORS.put(Rule.NOT_ELIM, new NegationEliminationRule());
     VALIDATORS.put(Rule.ITERATION, new IterationRule());
+    VALIDATORS.put(Rule.HYPOTHETICAL_SYLLOGISM, new HypotheticalSyllogismRule());
+    VALIDATORS.put(Rule.QUODLIBET, new QuodlibetRule());
+    VALIDATORS.put(Rule.DISJUNCTIVE_SYLLOGISM, new DisjunctiveSyllogismRule());
+    VALIDATORS.put(Rule.MODUS_TOLLENS, new ModusTollensRule());
+    VALIDATORS.put(Rule.RESOLUTION, new ResolutionRule());
+    VALIDATORS.put(Rule.EQUIVALENCE, new EquivalenceRule());
+    VALIDATORS.put(Rule.THEOREM, new TheoremRule());
   }
 
   private ProofVerifier() {}
@@ -54,15 +61,7 @@ public final class ProofVerifier {
                 ErrorCode.RULE_NOT_ALLOWED,
                 line.rule().symbol() + " no es una de las 9 reglas básicas"));
       } else {
-        RuleValidator validator = VALIDATORS.get(line.rule());
-        if (validator == null) {
-          errors.add(
-              EngineError.of(
-                  ErrorCode.RULE_NOT_ALLOWED,
-                  line.rule().symbol() + " todavía no está disponible"));
-        } else {
-          errors.addAll(validator.validate(context, i));
-        }
+        errors.addAll(VALIDATORS.get(line.rule()).validate(context, i));
       }
       verdicts.add(new ProofLineVerdict(line.number(), errors));
       steps.add(new ProofStep.LineChecked(line, errors));

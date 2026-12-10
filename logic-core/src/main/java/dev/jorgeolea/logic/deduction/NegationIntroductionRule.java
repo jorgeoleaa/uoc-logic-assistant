@@ -27,8 +27,8 @@ final class NegationIntroductionRule implements RuleValidator {
     }
     List<Integer> numbers = c.lines.get(i).refs();
     if (!Subproofs.isHypothesis(c, s, numbers.get(0), errors)
-        || !Subproofs.directlyIn(c, s, numbers.get(1), errors)
-        || !Subproofs.directlyIn(c, s, numbers.get(2), errors)) {
+        || !Subproofs.accessibleFrom(c, s, numbers.get(1), errors)
+        || !Subproofs.accessibleFrom(c, s, numbers.get(2), errors)) {
       return errors;
     }
     Formula b = refs.get().get(1);

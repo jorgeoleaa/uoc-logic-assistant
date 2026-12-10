@@ -21,15 +21,20 @@ final class Subproofs {
     return true;
   }
 
-  static boolean directlyIn(ProofContext c, Scope s, int number, List<EngineError> errors) {
+  /**
+   * The line is accessible from inside the subproof: in it or in an enclosing scope, never in a
+   * closed or sibling subproof. The solucionario uses outer lines directly (uoc-14f, I¬ with ¬B
+   * from the enclosing scope).
+   */
+  static boolean accessibleFrom(ProofContext c, Scope s, int number, List<EngineError> errors) {
     int index = c.index(number).orElse(-1);
-    if (index < 0 || c.scope(index) != s) {
+    if (index < 0 || index > s.last || !c.scope(index).isAncestorOrSelfOf(s)) {
       errors.add(
           EngineError.of(
               ErrorCode.INACCESSIBLE_REFERENCE,
               "La línea "
                   + number
-                  + " tiene que estar dentro de la subdeducción que empieza en la "
+                  + " no es accesible desde la subdeducción que empieza en la "
                   + c.lines.get(s.hypothesis).number()));
       return false;
     }
