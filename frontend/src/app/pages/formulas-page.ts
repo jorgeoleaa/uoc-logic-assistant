@@ -39,6 +39,7 @@ interface Grouping {
       <strong>cómo lo agrupan las prioridades de la UOC</strong> y
       <strong>qué paréntesis sobran</strong>, como en los ejercicios 1 a 3 del módulo. Se comprueba
       mientras escribes.
+      <a routerLink="/como-funciona" fragment="notacion">Cómo se escriben</a>
     </p>
 
     <app-formula-input

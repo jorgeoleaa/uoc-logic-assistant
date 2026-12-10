@@ -374,3 +374,113 @@ td.empty {
   color: var(--bad);
   font-weight: 700;
 }
+.loading {
+  color: var(--muted);
+}
+.why {
+  font-weight: 400;
+}
+.verdict.ok,
+.verdict.bad {
+  border-left: 4px solid currentColor;
+  padding: 0.25rem 0.75rem;
+  background: #fff;
+}
+.verdict p {
+  margin: 0.25rem 0;
+}
+.comparison tr.differs td {
+  background: var(--bad-bg);
+}
+.method-box {
+  margin: 0.5rem 0 1rem;
+}
+.method-box summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.nf-groups {
+  padding-left: 0;
+  list-style: none;
+}
+.nf-group {
+  border-left: 3px solid var(--border);
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.nf-group h3 {
+  font-size: 1rem;
+  margin: 0.25rem 0;
+}
+.nf-group .law {
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+.step-result {
+  margin: 0.25rem 0;
+}
+.clause-set {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.clause-set li {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  background: #fff;
+}
+.clause-set li.support {
+  border-color: var(--accent);
+}
+.clause-set small {
+  color: var(--muted);
+  margin-left: 0.4rem;
+}
+.strategy-help {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-left: 1.6rem;
+}
+fieldset.stacked label {
+  display: block;
+  margin: 0.4rem 0;
+}
+.legend-inline {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.toc {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+.toc ol {
+  margin: 0;
+}
+section[id] {
+  scroll-margin-top: 1rem;
+}
+pre.example {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+.basic-rules td,
+.laws td,
+.derived-rules td,
+.quick-rules td {
+  text-align: left;
+  font-family: inherit;
+}
+.verdict p.why {
+  font-weight: 400;
+}
