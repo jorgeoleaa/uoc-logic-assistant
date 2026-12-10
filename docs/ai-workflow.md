@@ -105,4 +105,24 @@ Template for each phase:
     printers.
 - **What Jorge corrected or decided:** _pending review._
 - **AI mistakes caught:** none by the tests; everything passed on the first run.
+- **Open questions from the domain review:** lexical errors (a symbol outside the alphabet) give the
+  column and the symbol, with a hint, but not "se esperaba …". Should they follow the parser's
+  format too?
+
+## Phase 1.2: semantics
+
+- **What Claude did:**
+  - tests first: atom and row order, values of the connectives, the effect of UOC precedence, the
+    order of intermediate columns, classification, constants, the atom limit (`TOO_MANY_ATOMS`) and
+    6 jqwik properties;
+  - bank acceptance: 37 entries (truth tables, validity, equivalence). For `uoc` entries the
+    counterexamples only have to include those the solucionario lists;
+  - then `Semantics`, `TruthTable`, `ValidityVerdict` and `EquivalenceVerdict`.
+- **Decisions not in the specification:**
+  - the equivalence table puts the left formula's atoms first;
+  - the distinguishing interpretation is the first row that differs;
+  - intermediate columns of equal complexity follow the order in which they appear.
+- **AI mistakes caught:** the property "the first row is all V" failed on formulas without atoms
+  (`■`), whose only row is empty. It was a mistake in the test, not in the engine, and was fixed in
+  its own commit.
 
