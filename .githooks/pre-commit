@@ -1,0 +1,9 @@
+#!/bin/sh
+# Last line of defence (the Claude hook is the first): never commit UOC material.
+# Enable with: git config core.hooksPath .githooks
+offending=$(git diff --cached --name-only | grep -Ei '^(materials/|bank/uoc/)|\.pdf$')
+if [ -n "$offending" ]; then
+  echo "pre-commit: UOC material must never be committed:" >&2
+  echo "$offending" >&2
+  exit 1
+fi
