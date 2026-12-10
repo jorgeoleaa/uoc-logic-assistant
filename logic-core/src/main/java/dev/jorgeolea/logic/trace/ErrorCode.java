@@ -15,6 +15,8 @@ public enum ErrorCode {
   UNSUPPORTED_CONNECTIVE("El módulo no usa esa conectiva"),
   /** Syntax: square brackets or braces; only parentheses group. */
   UNSUPPORTED_BRACKET("Solo se pueden usar paréntesis para agrupar"),
+  /** Semantics: more atoms than the configured limit. */
+  TOO_MANY_ATOMS("El enunciado tiene demasiados átomos para calcular su tabla"),
   /** The rule does not apply to the referenced lines (wrong shape, or E→ used backwards). */
   RULE_NOT_APPLICABLE("La regla no se puede aplicar a las líneas indicadas"),
   /** A referenced formula is only part of a line, not the whole line. */
