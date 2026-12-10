@@ -53,4 +53,44 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <profiles>
+    <profile>
+      <!-- Mutation testing: ./mvnw -pl logic-core -Pmutation verify (report in target/pit-reports). -->
+      <id>mutation</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-maven</artifactId>
+            <executions>
+              <execution>
+                <id>mutation</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>mutationCoverage</goal>
+                </goals>
+              </execution>
+            </executions>
+            <configuration>
+              <targetClasses>
+                <param>dev.jorgeolea.logic.*</param>
+              </targetClasses>
+              <targetTests>
+                <param>dev.jorgeolea.logic.*</param>
+              </targetTests>
+              <threads>4</threads>
+              <timeoutConstant>8000</timeoutConstant>
+              <outputFormats>
+                <param>HTML</param>
+                <param>XML</param>
+              </outputFormats>
+              <timestampedReports>false</timestampedReports>
+              <mutationThreshold>0</mutationThreshold>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
