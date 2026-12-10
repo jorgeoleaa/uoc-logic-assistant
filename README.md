@@ -4,6 +4,8 @@ A web tool to practise **propositional logic** as taught in the UOC module *Lóg
 An algorithmic engine solves or checks each exercise and explains every step with the rule
 applied. There is no AI at runtime: results are exact and reproducible.
 
+**Try it:** [uoc-logic-assistant.pages.dev](https://uoc-logic-assistant.pages.dev)
+
 ## What it does
 
 | Screen | What you get |
