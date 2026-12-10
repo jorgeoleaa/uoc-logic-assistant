@@ -24,9 +24,10 @@ class BankNaturalDeductionAcceptanceTest {
     return Stream.concat(
             BankLoader.load(BankPaths.publicBank()).stream(),
             BankLoader.load(BankPaths.uocBank()).stream())
-        .filter(e -> e.logic() == Logic.PROPOSITIONAL
-            && e.type() == ExerciseType.NATURAL_DEDUCTION
-            && e.mode().orElseThrow().equals(mode));
+        .filter(e ->
+            e.logic() == Logic.PROPOSITIONAL
+                && e.type() == ExerciseType.NATURAL_DEDUCTION
+                && e.mode().orElseThrow().equals(mode));
   }
 
   @TestFactory
@@ -34,21 +35,31 @@ class BankNaturalDeductionAcceptanceTest {
     return entries("basic").map(BankNaturalDeductionAcceptanceTest::test);
   }
 
+  @TestFactory
+  Stream<DynamicTest> fullMode() {
+    return entries("full").map(BankNaturalDeductionAcceptanceTest::test);
+  }
+
   static DynamicTest test(BankEntry e) {
-    return DynamicTest.dynamicTest(e.id() + " (" + e.source() + ")", () -> {
-      var argument = Parser.parseArgument(e.input().orElseThrow()).toOptional().orElseThrow();
-      ProofVerdict v = ProofVerifier.verify(argument, e.solution().orElseThrow(),
-          Mode.fromYaml(e.mode().orElseThrow())).toOptional().orElseThrow();
-      assertThat(v.valid()).as(v.toString()).isEqualTo(e.expected().get("valid"));
-      if (e.expected().get("errors") instanceof List<?> errors) {
-        for (Object o : errors) {
-          Map<?, ?> error = (Map<?, ?>) o;
-          int line = ((Number) error.get("line")).intValue();
-          assertThat(ProofTestSupport.codes(v, line).stream().map(Enum::name))
-              .as("line " + line + " " + v)
-              .contains((String) error.get("code"));
-        }
-      }
-    });
+    return DynamicTest.dynamicTest(
+        e.id() + " (" + e.source() + ")",
+        () -> {
+          var argument = Parser.parseArgument(e.input().orElseThrow()).toOptional().orElseThrow();
+          ProofVerdict v =
+              ProofVerifier.verify(
+                      argument, e.solution().orElseThrow(), Mode.fromYaml(e.mode().orElseThrow()))
+                  .toOptional()
+                  .orElseThrow();
+          assertThat(v.valid()).as(v.toString()).isEqualTo(e.expected().get("valid"));
+          if (e.expected().get("errors") instanceof List<?> errors) {
+            for (Object o : errors) {
+              Map<?, ?> error = (Map<?, ?>) o;
+              int line = ((Number) error.get("line")).intValue();
+              assertThat(ProofTestSupport.codes(v, line).stream().map(Enum::name))
+                  .as("line " + line + " " + v)
+                  .contains((String) error.get("code"));
+            }
+          }
+        });
   }
 }

@@ -11,14 +11,18 @@ class ProofParserTest {
 
   @Test
   void readsNumberLevelFormulaRuleAndReferences() {
-    List<ProofLine> lines = ProofParser.parse("""
-        1  P → Q      P
-        2  ¬Q         P
-        3  | P        H
-        4  | Q        E→ 3, 1
-        5  | ¬Q       it 2
-        6  ¬P         I¬ 3, 4, 5
-        """).toOptional().orElseThrow();
+    List<ProofLine> lines =
+        ProofParser.parse(
+                """
+                1  P → Q      P
+                2  ¬Q         P
+                3  | P        H
+                4  | Q        E→ 3, 1
+                5  | ¬Q       it 2
+                6  ¬P         I¬ 3, 4, 5
+                """)
+            .toOptional()
+            .orElseThrow();
 
     assertThat(lines).hasSize(6);
     assertThat(lines.get(0)).isEqualTo(new ProofLine(1, 0, implies(P, Q), Rule.PREMISE, List.of()));
@@ -28,14 +32,19 @@ class ProofParserTest {
 
   @Test
   void nestedLevelsAndAsciiRuleNames() {
-    List<ProofLine> lines = ProofParser.parse("""
-        1  | | P & Q   H
-        2  | | P       E& 1
-        3  | | P | Q   I| 2
-        """).toOptional().orElseThrow();
+    List<ProofLine> lines =
+        ProofParser.parse(
+                """
+                1  | | P & Q   H
+                2  | | P       E& 1
+                3  | | P | Q   I| 2
+                """)
+            .toOptional()
+            .orElseThrow();
 
     assertThat(lines).extracting(ProofLine::level).containsExactly(2, 2, 2);
-    assertThat(lines).extracting(ProofLine::rule)
+    assertThat(lines)
+        .extracting(ProofLine::rule)
         .containsExactly(Rule.HYPOTHESIS, Rule.AND_ELIM, Rule.OR_INTRO);
     assertThat(lines.get(2).formula()).isEqualTo(or(P, Q));
   }

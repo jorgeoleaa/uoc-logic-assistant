@@ -84,27 +84,35 @@ class BasicRulesTest {
   class ImplicationIntroduction {
     @Test
     void closesTheSubproof() {
-      assertThat(basic("P → Q, Q → R ∴ P → R", """
-          1 P → Q P
-          2 Q → R P
-          3 | P H
-          4 | Q E→ 3, 1
-          5 | R E→ 4, 2
-          6 P → R I→ 3, 5
-          """).valid()).isTrue();
+      assertThat(
+              basic(
+                      "P → Q, Q → R ∴ P → R",
+                      """
+                      1 P → Q P
+                      2 Q → R P
+                      3 | P H
+                      4 | Q E→ 3, 1
+                      5 | R E→ 4, 2
+                      6 P → R I→ 3, 5
+                      """)
+                  .valid())
+          .isTrue();
     }
 
     @Test
     void needsASubproofClosingHere() {
-      var v = basic("A → B, B → C ∴ A → (B → C)", """
-          1 A → B P
-          2 B → C P
-          3 | A H
-          4 | B E→ 1, 3
-          5 | C E→ 2, 4
-          6 | B → C I→ 4, 5
-          7 A → (B → C) I→ 3, 6
-          """);
+      var v =
+          basic(
+              "A → B, B → C ∴ A → (B → C)",
+              """
+              1 A → B P
+              2 B → C P
+              3 | A H
+              4 | B E→ 1, 3
+              5 | C E→ 2, 4
+              6 | B → C I→ 4, 5
+              7 A → (B → C) I→ 3, 6
+              """);
       assertThat(codes(v, 6)).containsExactly(ErrorCode.RULE_NOT_APPLICABLE);
       assertThat(codes(v, 7)).isEmpty();
     }
@@ -119,14 +127,19 @@ class BasicRulesTest {
   class NegationIntroduction {
     @Test
     void contradictionInTheSubproof() {
-      assertThat(basic("P → Q, ¬Q ∴ ¬P", """
-          1 P → Q P
-          2 ¬Q P
-          3 | P H
-          4 | Q E→ 3, 1
-          5 | ¬Q it 2
-          6 ¬P I¬ 3, 4, 5
-          """).valid()).isTrue();
+      assertThat(
+              basic(
+                      "P → Q, ¬Q ∴ ¬P",
+                      """
+                      1 P → Q P
+                      2 ¬Q P
+                      3 | P H
+                      4 | Q E→ 3, 1
+                      5 | ¬Q it 2
+                      6 ¬P I¬ 3, 4, 5
+                      """)
+                  .valid())
+          .isTrue();
     }
 
     @Test
@@ -152,7 +165,8 @@ class BasicRulesTest {
 
   @Nested
   class OrElimination {
-    private static final String PROOF = """
+    private static final String PROOF =
+        """
         1 P ∨ Q P
         2 P → R P
         3 Q → R P
@@ -170,32 +184,38 @@ class BasicRulesTest {
 
     @Test
     void theTwoSubproofsAreIndependent() {
-      var v = basic("P ∨ Q, Q → T, P → S ∧ T ∴ S", """
-          1 P ∨ Q P
-          2 Q → T P
-          3 P → S ∧ T P
-          4 | P H
-          5 | S ∧ T E→ 3, 4
-          6 | S E∧ 5
-          7 | Q H
-          8 | S E∧ 5
-          9 S E∨ 1, 6, 8
-          """);
+      var v =
+          basic(
+              "P ∨ Q, Q → T, P → S ∧ T ∴ S",
+              """
+              1 P ∨ Q P
+              2 Q → T P
+              3 P → S ∧ T P
+              4 | P H
+              5 | S ∧ T E→ 3, 4
+              6 | S E∧ 5
+              7 | Q H
+              8 | S E∧ 5
+              9 S E∨ 1, 6, 8
+              """);
       assertThat(codes(v, 8)).containsExactly(ErrorCode.INACCESSIBLE_REFERENCE);
     }
 
     @Test
     void casesMustEndInTheSameFormula() {
-      var v = basic("P ∨ Q, P → R, Q → S ∴ R", """
-          1 P ∨ Q P
-          2 P → R P
-          3 Q → S P
-          4 | P H
-          5 | R E→ 4, 2
-          6 | Q H
-          7 | S E→ 6, 3
-          8 R E∨ 1, 5, 7
-          """);
+      var v =
+          basic(
+              "P ∨ Q, P → R, Q → S ∴ R",
+              """
+              1 P ∨ Q P
+              2 P → R P
+              3 Q → S P
+              4 | P H
+              5 | R E→ 4, 2
+              6 | Q H
+              7 | S E→ 6, 3
+              8 R E∨ 1, 5, 7
+              """);
       assertThat(codes(v, 8)).containsExactly(ErrorCode.RULE_NOT_APPLICABLE);
     }
   }
@@ -204,19 +224,23 @@ class BasicRulesTest {
   class Iteration {
     @Test
     void fromAnOuterScope() {
-      assertThat(basic("Q ∴ P → Q", "1 Q P\n2 | P H\n3 | Q it 1\n4 P → Q I→ 2, 3").valid()).isTrue();
+      assertThat(basic("Q ∴ P → Q", "1 Q P\n2 | P H\n3 | Q it 1\n4 P → Q I→ 2, 3").valid())
+          .isTrue();
     }
 
     @Test
     void neverOutwards() {
-      var v = basic("P → Q ∧ R ∴ Q ∧ R", """
-          1 P → Q ∧ R P
-          2 | P H
-          3 | Q ∧ R E→ 1, 2
-          4 | R E∧ 3
-          5 P → R I→ 2, 4
-          6 Q ∧ R it 3
-          """);
+      var v =
+          basic(
+              "P → Q ∧ R ∴ Q ∧ R",
+              """
+              1 P → Q ∧ R P
+              2 | P H
+              3 | Q ∧ R E→ 1, 2
+              4 | R E∧ 3
+              5 P → R I→ 2, 4
+              6 Q ∧ R it 3
+              """);
       assertThat(codes(v, 6)).containsExactly(ErrorCode.INACCESSIBLE_REFERENCE);
       assertThat(v.valid()).isFalse();
     }
