@@ -25,14 +25,17 @@ export function setupPage<T>(component: Type<T>): {
   return { fixture, http: TestBed.inject(HttpTestingController), el: fixture.nativeElement };
 }
 
-/** Lets the editor validate and answers the parse request. */
+/** Lets the editors validate and answers the main editor's parse request. */
 export function answerParse(
   fixture: ComponentFixture<unknown>,
   http: HttpTestingController,
   response: Partial<ParseResponse> = {},
 ): void {
   vi.advanceTimersByTime(400);
-  http.expectOne('/api/formulas/parse').flush({
+  // The first editor of the page is the main one (some pages have more).
+  const [main] = http.match('/api/formulas/parse');
+  if (!main) throw new Error('No parse request');
+  main.flush({
     kind: 'formula',
     canonical: '',
     parenthesized: '',
